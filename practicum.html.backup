@@ -1,0 +1,3189 @@
+﻿<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LEGO WeDo 2.0 | Электронный практикум</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+:root{
+  --bg:#e8f0f8;--bg2:#d4e4f0;--card:#fff;--text:#1e2a3e;--accent:#0078d4;--accent2:#005a9e;
+  --sub:#eef2ff;--border:#c8d8e8;--muted:#6b7a8d;--success:#155724;--successbg:#d4edda;
+  --fail:#721c24;--failbg:#f8d7da;--partial:#856404;--partialbg:#fff3cd;
+}
+body.dark{
+  --bg:#0f172a;--bg2:#1a2332;--card:#1e2a3a;--text:#e2e8f0;--accent:#5aa9dd;--accent2:#7bc5f0;
+  --sub:#1e3040;--border:#2a4060;--muted:#8899aa;
+}
+body.dark .search-input{background:rgba(30,42,58,.95);color:var(--text);border-color:var(--border);}
+body.dark .ctrl-btn{background:rgba(30,42,58,.92);color:var(--text);}
+body.dark .info-table tr:nth-child(even) td{background:rgba(90,169,221,.08);}
+body.dark .callout{background:linear-gradient(135deg,#1a2e44,#1e3550);color:var(--text);}
+body.dark .scheme{background:var(--sub);color:var(--text);border-color:var(--border);}
+body.dark .quiz-q{background:var(--sub);color:var(--text);}
+body.dark .opt{background:var(--card);color:var(--text);}
+body.dark .opt:hover{background:var(--sub);}
+body.dark .gear-field input{background:var(--sub);color:var(--text);}
+body.dark .match-item{background:var(--card);color:var(--text);}
+body.dark .flash-back{background:var(--card);color:var(--text);}
+body.dark .flash-back .f-def{color:var(--text);}
+body.dark .prac-card{background:var(--sub);color:var(--text);}
+body.dark .prac-card .goal{background:rgba(90,169,221,.12);color:var(--text);}
+body.dark .hint-box{background:rgba(90,169,221,.15);border-color:#5aa9dd;color:var(--text);}
+body.dark .hint-box p{color:var(--text);}
+body.dark .hint-box strong{color:#7bc5f0;}
+body.dark .gloss-items{background:var(--card);color:var(--text);}
+body.dark .anno-card{background:var(--sub);color:var(--text);}
+body.dark .sources-list li{background:var(--sub);color:var(--text);}
+body.dark .section-title{color:#7bc5f0;}
+body.dark .feat{background:var(--sub);}
+body.dark .dropdown{background:var(--card);border-color:var(--border);}
+body.dark .search-results{background:var(--card);border-color:var(--border);}
+body.dark .search-result-item:hover{background:var(--sub);}
+body{font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;background:linear-gradient(135deg,var(--bg),var(--bg2));color:var(--text);min-height:100vh;transition:background .3s,color .3s;}
+
+/* Progress */
+#progress-bar{position:fixed;top:0;left:0;height:4px;width:0;background:linear-gradient(90deg,#0078d4,#00c6ff,#0078d4);background-size:200% 100%;z-index:2000;transition:width .2s;animation:progressShine 2s linear infinite;}
+@keyframes progressShine{0%{background-position:0% 50%;}100%{background-position:200% 50%;}}
+
+/* Header */
+.header{background:linear-gradient(135deg,#003f7f,#0078d4,#0056b3);background-size:200% 200%;animation:gradientShift 8s ease infinite;color:#fff;padding:32px 20px 24px;text-align:center;box-shadow:0 4px 24px rgba(0,0,0,.25);position:relative;}
+@keyframes gradientShift{0%,100%{background-position:0% 50%;}50%{background-position:100% 50%;}}
+.header h1{font-size:2.2rem;letter-spacing:.5px;cursor:pointer;font-weight:700;text-shadow:0 2px 12px rgba(0,0,0,.3);}
+.header h1 span{display:inline-block;animation:pulse 3s infinite;}
+@keyframes pulse{0%,100%{text-shadow:0 2px 12px rgba(0,0,0,.3);}50%{text-shadow:0 4px 20px rgba(255,255,255,.5);}}
+.header p{margin-top:8px;opacity:.9;font-size:1rem;font-weight:500;}
+
+/* Theme + scroll */
+.top-controls{position:fixed;top:12px;right:16px;z-index:1500;display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;}
+.ctrl-btn{background:rgba(255,255,255,.92);border:none;border-radius:40px;padding:7px 14px;font-size:.85rem;font-weight:600;cursor:pointer;box-shadow:0 2px 10px rgba(0,0,0,.15);color:#1e2a3e;transition:.2s;}
+.ctrl-btn:hover{transform:scale(1.05);}
+
+/* Search */
+.search-wrap{position:relative;}
+.search-input{background:rgba(255,255,255,.95);border:2px solid var(--border);border-radius:40px;padding:7px 14px 7px 36px;font-size:.85rem;width:200px;transition:.3s;color:var(--text);}
+.search-input:focus{outline:none;border-color:var(--accent);width:280px;box-shadow:0 4px 16px rgba(0,120,212,.2);}
+.search-icon{position:absolute;left:12px;top:50%;transform:translateY(-50%);font-size:.9rem;opacity:.5;pointer-events:none;}
+.search-results{position:absolute;top:calc(100% + 8px);right:0;background:var(--card);border:2px solid var(--border);border-radius:16px;box-shadow:0 8px 24px rgba(0,0,0,.2);max-width:400px;max-height:400px;overflow-y:auto;display:none;z-index:2000;}
+.search-results.visible{display:block;}
+.search-result-item{padding:10px 16px;border-bottom:1px solid var(--border);cursor:pointer;transition:.15s;}
+.search-result-item:hover{background:var(--sub);}
+.search-result-item:last-child{border-bottom:none;}
+.search-result-title{font-weight:700;font-size:.88rem;color:var(--accent2);margin-bottom:4px;}
+.search-result-snippet{font-size:.8rem;color:var(--muted);line-height:1.4;}
+.search-highlight{background:#fff3cd;color:#856404;padding:1px 3px;border-radius:3px;font-weight:600;}
+body.dark .search-highlight{background:#5a4000;color:#fff8e1;}
+.search-no-results{padding:20px;text-align:center;color:var(--muted);font-size:.88rem;}
+.search-stats{padding:8px 16px;background:var(--sub);font-size:.78rem;color:var(--muted);border-bottom:1px solid var(--border);font-weight:600;}
+/* Scroll btn */
+#scrollTopBtn{position:fixed;bottom:28px;right:24px;z-index:1500;background:linear-gradient(135deg,#0078d4,#005a9e);color:#fff;border:none;border-radius:50%;width:52px;height:52px;font-size:22px;cursor:pointer;box-shadow:0 4px 16px rgba(0,120,212,.35);display:none;align-items:center;justify-content:center;transition:.3s;}
+#scrollTopBtn:hover{transform:translateY(-4px) scale(1.05);box-shadow:0 6px 24px rgba(0,120,212,.45);}
+
+/* Nav */
+nav{background:#0078d4;display:flex;flex-wrap:wrap;justify-content:center;position:sticky;top:0;z-index:1000;box-shadow:0 2px 10px rgba(0,0,0,.2);}
+nav>li{list-style:none;position:relative;}
+nav>li>a{display:block;color:#fff;text-decoration:none;padding:13px 16px;font-weight:600;font-size:.9rem;transition:.2s;}
+nav>li>a:hover,nav>li>a.active{background:rgba(0,0,0,.2);}
+.dropdown{display:none;position:absolute;top:100%;left:0;background:#1a3a5c;border-radius:0 0 14px 14px;min-width:240px;box-shadow:0 10px 24px rgba(0,0,0,.25);z-index:200;}
+nav>li:hover .dropdown{display:block;}
+.dropdown li{list-style:none;}
+.dropdown li a{display:block;color:#cde;padding:10px 18px;font-size:.88rem;text-decoration:none;transition:.15s;}
+.dropdown li a:hover{background:rgba(255,255,255,.1);color:#fff;padding-left:24px;}
+
+/* Layout */
+.container{max-width:1100px;margin:32px auto;background:var(--card);border-radius:28px;padding:36px;box-shadow:0 8px 32px rgba(0,0,0,.12),0 2px 8px rgba(0,0,0,.08);transition:background .3s;}
+
+/* Sections */
+.section{display:none;animation:fadeUp .35s ease;}
+.section.active{display:block;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(12px);}to{opacity:1;transform:translateY(0);}}
+
+.section-title{color:var(--accent2);font-size:1.85rem;margin-bottom:24px;padding-bottom:12px;border-bottom:3px solid var(--accent);display:inline-block;font-weight:700;position:relative;}
+.section-title::after{content:'';position:absolute;bottom:-3px;left:0;width:40%;height:3px;background:linear-gradient(90deg,#00c6ff,transparent);}
+
+/* Hero */
+.hero{text-align:center;padding:10px 0 20px;}
+.hero h2{font-size:1.9rem;color:var(--accent2);margin-bottom:12px;}
+.hero p{color:var(--muted);font-size:1rem;margin-bottom:20px;}
+.hero-img-wrap{position:relative;display:inline-block;border-radius:24px;overflow:hidden;box-shadow:0 12px 32px rgba(0,0,0,.18);transition:.3s;}
+.hero-img-wrap img{display:block;max-width:100%;max-height:380px;object-fit:cover;}
+
+/* Feature cards */
+.features{display:flex;flex-wrap:wrap;gap:20px;justify-content:center;margin:32px 0;}
+.feat{background:var(--sub);border-radius:20px;padding:22px 20px;width:210px;text-align:center;transition:.3s;border:2px solid var(--border);cursor:pointer;position:relative;overflow:hidden;}
+.feat::before{content:'';position:absolute;top:0;left:-100%;width:100%;height:100%;background:linear-gradient(90deg,transparent,rgba(0,120,212,.1),transparent);transition:.5s;}
+.feat:hover::before{left:100%;}
+.feat:hover{transform:translateY(-8px);box-shadow:0 12px 28px rgba(0,120,212,.2);border-color:var(--accent);}
+.feat .icon{font-size:2.2rem;margin-bottom:10px;filter:drop-shadow(0 2px 4px rgba(0,0,0,.1));}
+.feat h3{color:var(--accent2);font-size:1.05rem;margin-bottom:6px;font-weight:700;}
+.feat p{font-size:.85rem;color:var(--muted);line-height:1.5;}
+
+/* Progress tracker */
+.progress-tracker{background:var(--sub);border-radius:16px;padding:16px 20px;margin:20px 0;border:1px solid var(--border);}
+.progress-tracker h4{color:var(--accent2);margin-bottom:10px;font-size:1rem;}
+.progress-steps{display:flex;flex-wrap:wrap;gap:8px;}
+.step-badge{padding:6px 14px;border-radius:40px;font-size:.82rem;font-weight:600;background:#e0e8f0;color:var(--muted);cursor:pointer;transition:.25s;border:2px solid transparent;display:inline-flex;align-items:center;gap:5px;}
+.step-badge:hover{border-color:var(--accent);transform:translateY(-1px);}
+.step-badge.done{background:linear-gradient(135deg,#22c55e,#16a34a);color:#fff;border-color:#15803d;box-shadow:0 0 10px rgba(34,197,94,.45);animation:popIn .3s ease;}
+@keyframes popIn{0%{transform:scale(.85);opacity:.5;}60%{transform:scale(1.08);}100%{transform:scale(1);opacity:1;}}
+.step-badge.done:hover{background:linear-gradient(135deg,#16a34a,#15803d);box-shadow:0 0 16px rgba(34,197,94,.6);transform:translateY(-2px);}
+
+/* Buttons */
+.btn{background:linear-gradient(135deg,#0078d4,#005a9e);border:none;padding:12px 28px;border-radius:50px;color:#fff;font-weight:700;font-size:.96rem;cursor:pointer;transition:.3s;display:inline-flex;align-items:center;gap:6px;box-shadow:0 4px 12px rgba(0,120,212,.3);position:relative;overflow:hidden;}
+.btn::after{content:'';position:absolute;top:50%;left:50%;width:0;height:0;background:rgba(255,255,255,.2);border-radius:50%;transform:translate(-50%,-50%);transition:.4s;}
+.btn:hover::after{width:200px;height:200px;}
+.btn:hover{transform:translateY(-2px);box-shadow:0 6px 20px rgba(0,120,212,.4);}
+.btn.secondary{background:var(--sub);color:var(--accent2);border:2px solid var(--accent);box-shadow:0 2px 8px rgba(0,0,0,.08);}
+.btn.secondary:hover{background:var(--accent);color:#fff;box-shadow:0 4px 12px rgba(0,120,212,.3);}
+
+/* Sub-sections */
+.sub{background:var(--sub);border-left:4px solid var(--accent);border-radius:16px;padding:18px 22px;margin:16px 0;transition:.3s;box-shadow:0 2px 8px rgba(0,0,0,.04);}
+.sub:hover{border-left-color:#00a8ff;box-shadow:0 4px 16px rgba(0,120,212,.12);transform:translateX(2px);}
+.sub h4{color:var(--accent2);margin-bottom:10px;font-size:1.08rem;font-weight:700;}
+.sub p{line-height:1.75;font-size:.96rem;}
+
+/* Practicum cards */
+.prac-card{background:var(--sub);border-radius:20px;padding:24px;margin-bottom:20px;border:1px solid var(--border);}
+.prac-card h2{color:var(--accent2);margin-bottom:10px;font-size:1.4rem;}
+.prac-card .goal{background:rgba(0,120,212,.08);border-radius:10px;padding:12px 16px;margin:12px 0;font-size:.95rem;line-height:1.6;}
+.prac-steps{counter-reset:step;margin:14px 0;}
+.prac-step{display:flex;gap:12px;margin-bottom:12px;align-items:flex-start;}
+.prac-step::before{counter-increment:step;content:counter(step);background:var(--accent);color:#fff;border-radius:50%;min-width:28px;height:28px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:.85rem;flex-shrink:0;margin-top:1px;}
+.prac-step p{line-height:1.6;font-size:.93rem;}
+.hint-box{background:linear-gradient(135deg,#fff8e1,#fff3cd);border-left:4px solid #ffc107;border-radius:12px;padding:14px 18px;margin-top:14px;display:none;}
+.hint-box.visible{display:block;animation:fadeUp .3s ease;}
+.hint-box p{font-size:.92rem;line-height:1.6;color:#5a4000;}
+.hint-box strong{color:#856404;}
+
+/* Quiz */
+.quiz-wrap{background:var(--sub);border-radius:20px;padding:24px;margin:16px 0;}
+.quiz-q{background:var(--card);border-radius:14px;padding:18px 20px;margin-bottom:14px;box-shadow:0 2px 8px rgba(0,0,0,.06);transition:.2s;}
+.quiz-q:hover{box-shadow:0 4px 14px rgba(0,120,212,.1);}
+.quiz-q p{font-weight:600;color:var(--accent2);margin-bottom:12px;font-size:1rem;}
+.options{display:flex;flex-wrap:wrap;gap:10px;}
+.opt{display:flex;align-items:center;gap:8px;padding:8px 16px;background:var(--sub);border-radius:40px;cursor:pointer;transition:.2s;border:2px solid transparent;user-select:none;}
+.opt:hover{border-color:var(--accent);background:var(--bg);}
+.opt input{accent-color:var(--accent);width:16px;height:16px;cursor:pointer;}
+.opt label{cursor:pointer;font-size:.92rem;}
+.opt.correct{background:#d4edda;border-color:#28a745;}
+.opt.wrong{background:#f8d7da;border-color:#dc3545;}
+.quiz-result{margin-top:16px;padding:14px 22px;border-radius:50px;text-align:center;font-weight:700;font-size:1rem;display:none;animation:fadeUp .3s ease;}
+.quiz-result.success{background:var(--successbg);color:var(--success);border-left:5px solid #28a745;}
+.quiz-result.fail{background:var(--failbg);color:var(--fail);border-left:5px solid #dc3545;}
+.quiz-result.partial{background:var(--partialbg);color:var(--partial);border-left:5px solid #ffc107;}
+
+/* Glossary */
+.gloss-group{border-radius:14px;overflow:hidden;border:1px solid var(--border);margin-bottom:10px;}
+.gloss-letter{background:var(--sub);padding:12px 20px;cursor:pointer;font-weight:700;font-size:1.3rem;color:var(--accent2);display:flex;justify-content:space-between;align-items:center;transition:.2s;}
+.gloss-letter:hover{background:var(--border);}
+.gloss-letter .arrow{transition:.3s;font-size:.9rem;}
+.gloss-letter.open .arrow{transform:rotate(180deg);}
+.gloss-items{display:none;padding:14px 20px;background:var(--card);}
+.gloss-items p{margin-bottom:10px;font-size:.93rem;line-height:1.6;}
+
+/* Sources */
+.sources-list{list-style:none;padding:0;}
+.sources-list li{padding:12px 16px;border-left:4px solid var(--accent);background:var(--sub);border-radius:10px;margin-bottom:10px;font-size:.93rem;line-height:1.5;}
+.sources-list li a{color:var(--accent);text-decoration:none;}
+.sources-list li a:hover{text-decoration:underline;}
+
+/* Annotation */
+.anno-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;margin-top:16px;}
+.anno-card{background:var(--sub);border-radius:16px;padding:18px;border:1px solid var(--border);}
+.anno-card .icon{font-size:1.8rem;margin-bottom:8px;}
+.anno-card h4{color:var(--accent2);margin-bottom:6px;}
+.anno-card p{font-size:.88rem;color:var(--muted);line-height:1.5;}
+
+/* Section images */
+.sec-img{width:100%;max-width:680px;border-radius:18px;box-shadow:0 8px 24px rgba(0,0,0,.14);display:block;margin:16px auto;}
+.sec-img-row{display:flex;gap:16px;flex-wrap:wrap;margin:16px 0;justify-content:center;}
+.sec-img-row figure{flex:1;min-width:200px;max-width:320px;text-align:center;}
+.sec-img-row figure img{width:100%;border-radius:14px;box-shadow:0 4px 14px rgba(0,0,0,.12);}
+.sec-img-row figure figcaption{font-size:.8rem;color:var(--muted);margin-top:6px;}
+.info-table{width:100%;border-collapse:collapse;margin:14px 0;font-size:.9rem;}
+.info-table th{background:var(--accent);color:#fff;padding:9px 14px;text-align:left;}
+.info-table td{padding:8px 14px;border-bottom:1px solid var(--border);}
+.info-table tr:nth-child(even) td{background:rgba(0,120,212,.04);}
+.callout{background:linear-gradient(135deg,#e8f4ff,#d4eaff);border-left:4px solid var(--accent);border-radius:12px;padding:14px 18px;margin:14px 0;font-size:.93rem;line-height:1.6;}
+body.dark .callout{background:linear-gradient(135deg,#1a2e44,#1e3550);}
+.callout strong{color:var(--accent2);}
+.scheme{background:var(--sub);border-radius:14px;padding:16px;margin:14px 0;font-family:monospace;font-size:.88rem;line-height:1.8;border:1px solid var(--border);overflow-x:auto;white-space:pre;}
+
+/* ── Responsive ── */
+@media(max-width:1024px){
+  .container{max-width:100%;margin:16px;padding:24px;}
+  .sec-img{max-width:100%;}
+  .match-cols{gap:8px;}
+  .match-col{width:44%;}
+}
+
+@media(max-width:768px){
+  /* Layout */
+  .container{margin:8px;padding:14px;border-radius:16px;}
+  .header{padding:20px 14px 14px;}
+  .header h1{font-size:1.35rem;}
+  .header p{font-size:.82rem;}
+
+  /* Nav — горизонтальный скролл */
+  nav{flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start;-webkit-overflow-scrolling:touch;padding:0 8px;}
+  nav::-webkit-scrollbar{height:3px;}
+  nav>li>a{padding:10px 12px;font-size:.8rem;white-space:nowrap;}
+  .dropdown{min-width:200px;font-size:.82rem;left:auto;right:0;}
+
+  /* Top controls */
+  .top-controls{top:8px;right:8px;max-width:calc(100% - 16px);flex-wrap:wrap;gap:6px;}
+  .ctrl-btn{padding:5px 10px;font-size:.78rem;}
+  .search-input{width:140px;font-size:.78rem;padding:6px 12px 6px 32px;}
+  .search-input:focus{width:180px;}
+  .search-icon{left:10px;font-size:.8rem;}
+  .search-results{max-width:calc(100vw - 24px);right:0;left:auto;}
+
+  /* Timer */
+  .session-timer{font-size:.72rem;padding:4px 10px;gap:6px;}
+  .timer-btn{font-size:.75rem;padding:2px 4px;}
+
+  /* Features grid */
+  .features{gap:10px;justify-content:center;}
+  .feat{width:calc(50% - 10px);min-width:130px;padding:14px 10px;}
+  .feat .icon{font-size:1.8rem;}
+
+  /* Section title */
+  .section-title{font-size:1.3rem;}
+
+  /* Images */
+  .sec-img{max-width:100%;border-radius:12px;}
+  .sec-img-row{flex-direction:column;align-items:center;}
+  .sec-img-row figure{max-width:100%;width:100%;}
+
+  /* Tables */
+  .info-table{font-size:.78rem;display:block;overflow-x:auto;-webkit-overflow-scrolling:touch;}
+  .info-table th,.info-table td{padding:6px 8px;white-space:nowrap;}
+
+  /* Sub blocks */
+  .sub{padding:12px 14px;}
+  .sub h4{font-size:.95rem;}
+  .sub p{font-size:.88rem;}
+
+  /* Prac cards */
+  .prac-card{padding:16px;}
+  .prac-card h2{font-size:1.15rem;}
+  .prac-step{flex-direction:row;gap:10px;}
+  .prac-step::before{min-width:24px;height:24px;font-size:.8rem;}
+
+  /* Quiz */
+  .quiz-wrap{padding:16px;}
+  .options{flex-direction:column;gap:8px;}
+  .opt{width:100%;justify-content:flex-start;}
+
+  /* Buttons */
+  .btn{padding:10px 20px;font-size:.88rem;width:100%;justify-content:center;}
+  .btn.secondary{padding:8px 16px;font-size:.85rem;}
+
+  /* Flashcards */
+  .flash-card{height:180px;}
+  .flash-front .f-term{font-size:1.2rem;}
+  .flash-back .f-def{font-size:.9rem;}
+  .flash-stats{gap:8px;flex-wrap:wrap;}
+  .flash-stat{min-width:70px;padding:8px 12px;flex:1;}
+  .flash-stat .fs-num{font-size:1.3rem;}
+
+  /* Blitz quiz options */
+  #bz-options{grid-template-columns:1fr;}
+
+  /* Odd one out options */
+  #oo-options{grid-template-columns:1fr;}
+
+  /* Match game */
+  .match-cols{flex-direction:column;gap:0;}
+  .match-col{width:100%;}
+  .match-col:first-child .match-item{padding-right:14px;}
+  .match-col:last-child .match-item{padding-left:14px;}
+  .match-svg{display:none;}
+
+  /* Sorter */
+  #sorter-list .match-item{font-size:.85rem;}
+
+  /* Gear calc */
+  .gear-inputs{flex-direction:column;gap:10px;}
+  .gear-result{flex-direction:column;}
+  .gear-chip{min-width:unset;width:100%;}
+
+  /* Anno grid */
+  .anno-grid{grid-template-columns:1fr;}
+
+  /* Glossary */
+  .gloss-letter{font-size:1.1rem;padding:10px 14px;}
+
+  /* Scroll btn */
+  #scrollTopBtn{width:40px;height:40px;font-size:16px;bottom:16px;right:12px;}
+
+  /* Progress steps */
+  .step-badge{font-size:.75rem;padding:5px 10px;}
+  .progress-tracker{padding:12px 16px;}
+
+  /* Callout */
+  .callout{font-size:.85rem;padding:10px 14px;}
+
+  /* Scheme */
+  .scheme{font-size:.78rem;padding:12px;overflow-x:auto;}
+
+  /* Hint box */
+  .hint-box{padding:12px 14px;font-size:.88rem;}
+}
+
+@media(max-width:480px){
+  .header h1{font-size:1.15rem;}
+  .feat{width:calc(50% - 8px);padding:10px 8px;}
+  .feat .icon{font-size:1.5rem;}
+  .feat h3{font-size:.85rem;}
+  .feat p{font-size:.72rem;}
+  .flash-card{height:160px;}
+  .flash-front .f-term{font-size:1rem;}
+  .btn{padding:9px 18px;font-size:.85rem;}
+  .section-title{font-size:1.1rem;}
+  .prac-step p{font-size:.85rem;}
+  .info-table{display:block;overflow-x:auto;}
+}
+
+/* ── Timer ── */
+.session-timer{display:inline-flex;align-items:center;gap:8px;background:var(--sub);border:1px solid var(--border);border-radius:40px;padding:6px 16px;font-size:.85rem;font-weight:600;color:var(--accent2);}
+.session-timer .dot{width:8px;height:8px;border-radius:50%;background:#22c55e;animation:blink 1.2s infinite;}
+.session-timer .dot.paused{background:#f59e0b;animation:none;}
+.timer-btn{background:none;border:none;cursor:pointer;font-size:.85rem;padding:2px 6px;border-radius:20px;transition:.15s;color:var(--accent2);line-height:1;}
+.timer-btn:hover{background:var(--border);}
+@keyframes blink{0%,100%{opacity:1;}50%{opacity:.2;}}
+
+/* ── Gear calculator ── */
+.gear-calc{background:linear-gradient(135deg,var(--sub),var(--card));border:2px solid var(--accent);border-radius:20px;padding:22px 24px;margin:18px 0;}
+.gear-calc h4{color:var(--accent2);margin-bottom:16px;font-size:1.1rem;}
+.gear-inputs{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-end;margin-bottom:16px;}
+.gear-field{display:flex;flex-direction:column;gap:5px;}
+.gear-field label{font-size:.8rem;font-weight:600;color:var(--muted);}
+.gear-field input{width:90px;padding:8px 12px;border-radius:10px;border:2px solid var(--border);background:var(--card);color:var(--text);font-size:1rem;font-weight:700;text-align:center;transition:.2s;}
+.gear-field input:focus{outline:none;border-color:var(--accent);}
+.gear-result{display:flex;flex-wrap:wrap;gap:12px;margin-top:4px;}
+.gear-chip{background:var(--card);border:2px solid var(--border);border-radius:14px;padding:10px 16px;text-align:center;min-width:130px;transition:.3s;}
+.gear-chip.highlight{border-color:var(--accent);box-shadow:0 0 12px rgba(0,120,212,.2);}
+.gear-chip .chip-label{font-size:.75rem;color:var(--muted);margin-bottom:3px;}
+.gear-chip .chip-val{font-size:1.2rem;font-weight:700;color:var(--accent2);}
+
+/* ── Match game ── */
+.match-section{margin-top:36px;border-top:2px solid var(--border);padding-top:28px;}
+.match-section h3{color:var(--accent2);font-size:1.2rem;margin-bottom:6px;}
+.match-section>p{color:var(--muted);font-size:.88rem;margin-bottom:18px;}
+.match-wrap{position:relative;width:100%;user-select:none;}
+.match-svg{position:absolute;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:0;}
+.match-cols{display:flex;gap:0;justify-content:space-between;position:relative;z-index:1;}
+.match-col{display:flex;flex-direction:column;gap:10px;width:42%;}
+.match-item{padding:10px 14px;border-radius:12px;border:2px solid var(--border);background:var(--card);font-size:.88rem;line-height:1.4;cursor:pointer;transition:.2s;position:relative;}
+.match-item:hover{border-color:var(--accent);background:var(--sub);}
+.match-item.selected{border-color:var(--accent);background:var(--sub);box-shadow:0 0 0 3px rgba(0,120,212,.2);}
+.match-item.connected{border-color:#0078d4;background:rgba(0,120,212,.07);}
+.match-item.correct{border-color:#22c55e!important;background:#d4edda!important;color:#155724;}
+.match-item.wrong{border-color:#dc3545!important;background:#f8d7da!important;color:#721c24;}
+.match-dot{width:12px;height:12px;border-radius:50%;background:var(--accent);position:absolute;top:50%;transform:translateY(-50%);flex-shrink:0;}
+.match-col:first-child .match-item{padding-right:22px;}
+.match-col:first-child .match-dot{right:-6px;}
+.match-col:last-child .match-item{padding-left:22px;}
+.match-col:last-child .match-dot{left:-6px;}
+.match-actions{display:flex;gap:10px;justify-content:center;margin-top:18px;flex-wrap:wrap;}
+.match-result-msg{text-align:center;margin-top:14px;font-weight:700;font-size:1rem;min-height:24px;}
+#confettiCanvas{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:9999;display:none;}
+
+/* ── Flashcards ── */
+.flash-stats{display:flex;gap:16px;justify-content:center;flex-wrap:wrap;margin-bottom:20px;}
+.flash-stat{background:var(--sub);border:1px solid var(--border);border-radius:14px;padding:10px 20px;text-align:center;min-width:100px;}
+.flash-stat .fs-num{font-size:1.6rem;font-weight:700;color:var(--accent2);}
+.flash-stat .fs-label{font-size:.75rem;color:var(--muted);margin-top:2px;}
+.flash-arena{perspective:1000px;display:flex;justify-content:center;margin:10px 0 24px;}
+.flash-card{width:100%;max-width:560px;height:220px;position:relative;cursor:pointer;transform-style:preserve-3d;transition:transform .5s cubic-bezier(.4,0,.2,1);}
+.flash-card.flipped{transform:rotateY(180deg);}
+.flash-face{position:absolute;inset:0;border-radius:20px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:28px 32px;backface-visibility:hidden;-webkit-backface-visibility:hidden;}
+.flash-front{background:linear-gradient(135deg,var(--accent2),var(--accent));color:#fff;box-shadow:0 12px 32px rgba(0,120,212,.3);}
+.flash-back{background:var(--card);border:2px solid var(--accent);transform:rotateY(180deg);box-shadow:0 12px 32px rgba(0,0,0,.1);}
+.flash-front .f-hint{font-size:.75rem;opacity:.7;margin-bottom:10px;letter-spacing:.5px;text-transform:uppercase;}
+.flash-front .f-term{font-size:1.5rem;font-weight:700;text-align:center;}
+.flash-back .f-hint{font-size:.75rem;color:var(--muted);margin-bottom:10px;letter-spacing:.5px;text-transform:uppercase;}
+.flash-back .f-def{font-size:1rem;color:var(--text);text-align:center;line-height:1.6;}
+.flash-controls{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-bottom:16px;}
+.flash-btn-know{background:linear-gradient(135deg,#22c55e,#16a34a);color:#fff;border:none;padding:11px 28px;border-radius:40px;font-weight:700;font-size:.95rem;cursor:pointer;transition:.2s;display:inline-flex;align-items:center;gap:6px;}
+.flash-btn-know:hover{transform:scale(1.04);box-shadow:0 5px 16px rgba(34,197,94,.4);}
+.flash-btn-again{background:linear-gradient(135deg,#f59e0b,#d97706);color:#fff;border:none;padding:11px 28px;border-radius:40px;font-weight:700;font-size:.95rem;cursor:pointer;transition:.2s;display:inline-flex;align-items:center;gap:6px;}
+.flash-btn-again:hover{transform:scale(1.04);box-shadow:0 5px 16px rgba(245,158,11,.4);}
+.flash-progress-wrap{background:var(--border);border-radius:40px;height:6px;margin:0 auto 8px;max-width:560px;}
+.flash-progress-fill{height:6px;border-radius:40px;background:linear-gradient(90deg,#22c55e,#0078d4);transition:width .4s ease;}
+.flash-counter{text-align:center;font-size:.82rem;color:var(--muted);margin-bottom:16px;}
+.flash-done{text-align:center;padding:30px;display:none;}
+.flash-done .done-icon{font-size:3rem;margin-bottom:12px;}
+.flash-done h3{color:var(--accent2);font-size:1.4rem;margin-bottom:8px;}
+.flash-done p{color:var(--muted);margin-bottom:20px;}
+</style>
+</head>
+<body>
+<canvas id="confettiCanvas"></canvas>
+<div id="progress-bar"></div>
+
+<div class="top-controls">
+  <div class="search-wrap">
+    <span class="search-icon">🔍</span>
+    <input type="text" class="search-input" id="searchInput" placeholder="Поиск по практикуму...">
+    <div class="search-results" id="searchResults"></div>
+  </div>
+  <button class="ctrl-btn" id="themeBtn">🌙 Тёмная</button>
+</div>
+<button id="scrollTopBtn" title="Наверх">↑</button>
+
+<div class="header">
+  <h1 onclick="show('main')"><span>🤖</span> LEGO WeDo 2.0</h1>
+  <p>Электронный практикум по робототехнике для начинающих</p>
+  <div style="margin-top:10px;display:flex;justify-content:center;">
+    <div class="session-timer">
+      <span class="dot" id="timerDot"></span>
+      Время занятия: <span id="timerDisplay">00:00</span>
+      <button class="timer-btn" id="timerPauseBtn" title="Пауза / Продолжить" onclick="toggleTimer()">⏸</button>
+      <button class="timer-btn" title="Сбросить время" onclick="resetTimer()">↺</button>
+    </div>
+  </div>
+</div>
+
+<nav id="mainNav">
+  <li><a href="#" onclick="show('main');return false;">🏠 Главная</a></li>
+  <li><a href="#" onclick="show('anno');return false;">📖 Аннотация</a></li>
+  <li>
+    <a href="#" onclick="show('r1');return false;">📘 Пособие ▾</a>
+    <ul class="dropdown">
+      <li><a href="#" onclick="show('r1');return false;">Раздел 1: Введение</a></li>
+      <li><a href="#" onclick="show('r2');return false;">Раздел 2: СмартХаб</a></li>
+      <li><a href="#" onclick="show('r3');return false;">Раздел 3: Моторы и датчики</a></li>
+      <li><a href="#" onclick="show('r4');return false;">Раздел 4: Передачи</a></li>
+      <li><a href="#" onclick="show('r5');return false;">Раздел 5: Программирование</a></li>
+      <li><a href="#" onclick="show('r6');return false;">Раздел 6: Алгоритмы</a></li>
+      <li><a href="#" onclick="show('r7');return false;">Раздел 7: Конструирование</a></li>
+      <li><a href="#" onclick="show('r8');return false;">Раздел 8: Итоговый проект</a></li>
+    </ul>
+  </li>
+  <li>
+    <a href="#" onclick="show('p1');return false;">🛠️ Практикум ▾</a>
+    <ul class="dropdown">
+      <li><a href="#" onclick="show('p1');return false;">Задание 1: Танцующий робот</a></li>
+      <li><a href="#" onclick="show('p2');return false;">Задание 2: Робот-тягач</a></li>
+      <li><a href="#" onclick="show('p3');return false;">Задание 3: Избегание препятствий</a></li>
+      <li><a href="#" onclick="show('p4');return false;">Задание 4: Следование по линии</a></li>
+      <li><a href="#" onclick="show('p5');return false;">Задание 5: Робот-луноход</a></li>
+      <li><a href="#" onclick="show('p6');return false;">Задание 6: Умная кормушка</a></li>
+      <li><a href="#" onclick="show('p7');return false;">Задание 7: Робот-художник</a></li>
+      <li><a href="#" onclick="show('p8');return false;">Задание 8: Конвейер</a></li>
+    </ul>
+  </li>
+  <li>
+    <a href="#" onclick="show('t1');return false;">📝 Тесты ▾</a>
+    <ul class="dropdown">
+      <li><a href="#" onclick="show('t1');return false;">Тест 1: Основы</a></li>
+      <li><a href="#" onclick="show('t2');return false;">Тест 2: Механика</a></li>
+      <li><a href="#" onclick="show('t3');return false;">Тест 3: Датчики</a></li>
+      <li><a href="#" onclick="show('t4');return false;">Тест 4: Программирование</a></li>
+      <li><a href="#" onclick="show('t5');return false;">Тест 5: Итоговый</a></li>
+      <li><a href="#" onclick="show('t6');return false;">Тест 6: Конструирование</a></li>
+      <li><a href="#" onclick="show('t7');return false;">Тест 7: Алгоритмы</a></li>
+      <li><a href="#" onclick="show('t8');return false;">Тест 8: Проектирование</a></li>
+    </ul>
+  </li>
+  <li><a href="#" onclick="show('gloss');return false;">📚 Глоссарий</a></li>
+  <li>
+    <a href="#" onclick="show('trainers');return false;">🎮 Тренажёры ▾</a>
+    <ul class="dropdown">
+      <li><a href="#" onclick="show('flash');return false;">🃏 Карточки-флэшкарты</a></li>
+      <li><a href="#" onclick="show('match');return false;">🔗 Соедини термин</a></li>
+      <li><a href="#" onclick="show('blitz');return false;">⚡ Викторина-блиц</a></li>
+      <li><a href="#" onclick="show('fillword');return false;">✏️ Вставь слово</a></li>
+      <li><a href="#" onclick="show('sorter');return false;">🔢 Расставь по порядку</a></li>
+      <li><a href="#" onclick="show('oddone');return false;">🔍 Найди лишнее</a></li>
+    </ul>
+  </li>
+  <li><a href="#" onclick="show('sources');return false;">📎 Источники</a></li>
+</nav>
+
+<div class="container">
+
+<!-- MAIN -->
+<section id="main" class="section active">
+  <div class="hero">
+    <h2>Добро пожаловать в мир робототехники!</h2>
+    <div class="hero-img-wrap" style="cursor:default;">
+      <img src="wedo-logo.png.webp" alt="LEGO WeDo 2.0" style="max-height:300px;object-fit:contain;background:#fff;padding:20px;">
+    </div>
+    <div class="features">
+      <div class="feat" onclick="show('r1')" title="Перейти к учебному пособию"><div class="icon">📘</div><h3>8 разделов</h3><p>Теория от основ до проектов</p></div>
+      <div class="feat" onclick="show('p1')" title="Перейти к практикуму"><div class="icon">🛠️</div><h3>8 заданий</h3><p>Практикум с пошаговыми подсказками</p></div>
+      <div class="feat" onclick="show('t1')" title="Перейти к тестам"><div class="icon">📝</div><h3>8 тестов</h3><p>Проверь знания с разбором ошибок</p></div>
+      <div class="feat" onclick="show('gloss')" title="Открыть глоссарий"><div class="icon">📚</div><h3>Глоссарий</h3><p>50+ терминов по робототехнике</p></div>
+    </div>
+    <div class="progress-tracker">
+      <h4>📊 Мой прогресс <span id="progressCount" style="font-weight:400;font-size:.85rem;color:var(--muted)"></span></h4>
+      <div class="progress-steps" id="progressSteps"></div>
+      <button class="btn secondary" onclick="resetProgress()" style="margin-top:12px;font-size:.78rem;padding:5px 14px;">🔄 Сбросить прогресс</button>
+    </div>
+    <button class="btn" onclick="show('r1')" style="margin-top:10px">🚀 Начать обучение</button>
+  </div>
+</section>
+
+<!-- ANNOTATION -->
+<section id="anno" class="section">
+  <h2 class="section-title">Аннотация</h2>
+  <div class="sub"><p>Электронный практикум «LEGO WeDo 2.0» предназначен для детей Дома Юнармии и всех начинающих робототехников. Пособие охватывает полный курс — от знакомства с набором до самостоятельного проектирования роботов.</p></div>
+  <div class="anno-grid">
+    <div class="anno-card"><div class="icon">🎯</div><h4>Цель</h4><p>Сформировать базовые навыки конструирования и программирования роботов на платформе LEGO WeDo 2.0</p></div>
+    <div class="anno-card"><div class="icon">👦</div><h4>Аудитория</h4><p>Дети 7–12 лет, начинающие робототехники, педагоги дополнительного образования</p></div>
+    <div class="anno-card"><div class="icon">⏱️</div><h4>Объём</h4><p>8 теоретических разделов, 8 практических заданий, 5 тестов — около 40 академических часов</p></div>
+    <div class="anno-card"><div class="icon">🏆</div><h4>Результат</h4><p>Умение собирать и программировать роботов, защита итогового проекта</p></div>
+  </div>
+</section>
+
+<!-- SECTION 1 -->
+<section id="r1" class="section">
+  <h2 class="section-title">Раздел 1: Введение в WeDo 2.0</h2>
+
+  <div class="read-bar-wrap"><div class="read-bar" id="rb-r1"></div></div>
+  <img src="i (2).webp" alt="Набор LEGO WeDo 2.0 — содержимое коробки" class="sec-img">
+
+  <div class="sub"><p>LEGO WeDo 2.0 — образовательный конструктор нового поколения, разработанный компанией LEGO Education специально для детей от 7 лет. Набор объединяет механику, электронику и программирование в одном комплекте, позволяя создавать настоящих роботов уже на первом занятии. Это не просто игрушка — это полноценная инженерная платформа, используемая в школах и кружках робототехники по всему миру.</p></div>
+
+  <div class="sub"><h4>1.1 Что такое робототехника?</h4>
+  <p>Робототехника — это наука и технология создания роботов. Она объединяет сразу несколько дисциплин: <strong>механику</strong> (как устроен робот), <strong>электронику</strong> (как он получает питание и сигналы) и <strong>программирование</strong> (как он «думает» и принимает решения). Роботы уже давно вышли за пределы фантастических фильмов — они работают рядом с нами каждый день.</p>
+  </div>
+
+  <div class="sub"><h4>1.2 Состав набора WeDo 2.0</h4>
+  <p>В основной набор (арт. 45300) входят более 280 элементов. Вот ключевые компоненты:</p>
+  <table class="info-table">
+    <tr><th>Компонент</th><th>Количество</th><th>Назначение</th></tr>
+    <tr><td>СмартХаб</td><td>1 шт.</td><td>Управляющий блок, «мозг» робота</td></tr>
+    <tr><td>Средний мотор</td><td>1 шт.</td><td>Приводит механизмы в движение</td></tr>
+    <tr><td>Датчик движения</td><td>1 шт.</td><td>Измеряет расстояние 0–10 см</td></tr>
+    <tr><td>Датчик наклона</td><td>1 шт.</td><td>Определяет 6 положений в пространстве</td></tr>
+    <tr><td>Шестерни (8, 16, 24 зуба)</td><td>по 2–4 шт.</td><td>Механические передачи</td></tr>
+    <tr><td>Балки, оси, штифты</td><td>200+ шт.</td><td>Конструкционные элементы</td></tr>
+    <tr><td>Колёса и шины</td><td>4 шт.</td><td>Движение по поверхности</td></tr>
+  </table>
+  </div>
+
+  <div class="sub"><h4>1.3 История создания LEGO WeDo</h4>
+  <p>Серия WeDo появилась в 2009 году как ответ LEGO Education на запрос школ — нужен был простой и доступный инструмент для обучения робототехнике. Первая версия подключалась через USB и имела ограниченный набор датчиков. В 2016 году вышла WeDo 2.0 с кардинальными улучшениями:</p>
+  <div class="callout">
+    <strong>WeDo 1.0 (2009):</strong> USB-подключение, 1 датчик движения, 1 датчик наклона, нет Bluetooth.<br>
+    <strong>WeDo 2.0 (2016):</strong> Bluetooth 4.0 LE, новый СмартХаб, улучшенные датчики, поддержка iOS/Android/Windows/macOS, автономная работа от батареек.
+  </div>
+  <p>Сегодня WeDo 2.0 используется в более чем 50 странах мира. Набор рекомендован для детей 7–10 лет и является официальным инструментом соревнований FIRST LEGO League Jr.</p>
+  </div>
+
+  <div class="sub"><h4>1.4 Правила техники безопасности</h4>
+  <p>Перед началом работы обязательно соблюдайте следующие правила:</p>
+  <table class="info-table">
+    <tr><th>Правило</th><th>Почему важно</th></tr>
+    <tr><td>Проверяйте детали на целостность</td><td>Сломанные детали могут травмировать руки</td></tr>
+    <tr><td>Не прилагайте чрезмерных усилий</td><td>Детали могут деформироваться или сломаться</td></tr>
+    <tr><td>Соблюдайте полярность батареек</td><td>Неправильная установка выведет хаб из строя</td></tr>
+    <tr><td>Убирайте детали после занятия</td><td>Мелкие детали опасны для маленьких детей</td></tr>
+    <tr><td>Не разбирайте СмартХаб</td><td>Внутри есть электронные компоненты под напряжением</td></tr>
+  </table>
+  </div>
+
+  <div class="sub"><h4>1.5 Области применения роботов</h4>
+  <p>Роботы уже изменили многие сферы жизни человека. Изучая робототехнику сегодня, вы готовитесь к профессиям будущего:</p>
+  <table class="info-table">
+    <tr><th>Сфера</th><th>Примеры роботов</th><th>Что они делают</th></tr>
+    <tr><td>🏭 Промышленность</td><td>Роботы-манипуляторы</td><td>Сварка, сборка, покраска автомобилей</td></tr>
+    <tr><td>🏥 Медицина</td><td>Da Vinci, экзоскелеты</td><td>Хирургические операции, реабилитация</td></tr>
+    <tr><td>🚀 Космос</td><td>Curiosity, Perseverance</td><td>Исследование поверхности Марса</td></tr>
+    <tr><td>🌊 Океан</td><td>Подводные дроны</td><td>Картографирование дна, поиск обломков</td></tr>
+    <tr><td>🏠 Быт</td><td>Roomba, роботы-газонокосилки</td><td>Уборка, обслуживание дома</td></tr>
+    <tr><td>🎓 Образование</td><td>LEGO WeDo, Scratch</td><td>Обучение программированию и инженерии</td></tr>
+  </table>
+  <div class="callout"><strong>Интересный факт:</strong> По данным Международной федерации робототехники (IFR), к 2030 году в мире будет работать более 20 миллионов промышленных роботов. Специалисты по робототехнике — одна из самых востребованных профессий XXI века.</div>
+  </div>
+
+  <div class="sub"><h4>1.6 Что такое робот? Определение и признаки</h4>
+  <p>Робот — это автоматическое устройство, которое воспринимает информацию из окружающей среды, обрабатывает её и выполняет физические действия. Чтобы устройство считалось роботом, оно должно обладать тремя ключевыми свойствами:</p>
+  <ul style="margin:10px 0 10px 20px;line-height:1.9;font-size:.93rem;">
+    <li><strong>Восприятие</strong> — датчики, собирающие информацию о среде (расстояние, цвет, наклон)</li>
+    <li><strong>Обработка</strong> — контроллер (СмартХаб), принимающий решения на основе программы</li>
+    <li><strong>Действие</strong> — исполнительные механизмы (моторы), изменяющие среду или положение робота</li>
+  </ul>
+  <div class="callout"><strong>Пример:</strong> Робот-пылесос воспринимает препятствия (датчики), решает куда ехать (процессор), движется и убирает (моторы и щётки). Все три компонента присутствуют — это настоящий робот!</div>
+  </div>
+
+  <div class="sub"><h4>1.7 Навыки, которые развивает робототехника</h4>
+  <p>Занятия робототехникой — это не только про роботов. Это комплексное развитие важнейших навыков XXI века:</p>
+  <table class="info-table">
+    <tr><th>Навык</th><th>Как развивается</th></tr>
+    <tr><td>🧠 Логическое мышление</td><td>Составление алгоритмов, отладка программ</td></tr>
+    <tr><td>🔧 Инженерное мышление</td><td>Проектирование и сборка конструкций</td></tr>
+    <tr><td>🤝 Командная работа</td><td>Совместные проекты, распределение задач</td></tr>
+    <tr><td>💡 Творчество</td><td>Придумывание нестандартных решений</td></tr>
+    <tr><td>📊 Математика</td><td>Расчёт передаточных чисел, времени, скорости</td></tr>
+    <tr><td>🗣️ Коммуникация</td><td>Защита проектов, объяснение решений</td></tr>
+  </table>
+  </div>
+
+  <div class="sub"><h4>1.8 Отличия WeDo 2.0 от других образовательных наборов</h4>
+  <p>На рынке существует множество образовательных робототехнических наборов. Вот чем WeDo 2.0 выделяется среди конкурентов:</p>
+  <table class="info-table">
+    <tr><th>Набор</th><th>Возраст</th><th>Программирование</th><th>Особенности</th></tr>
+    <tr><td><strong>LEGO WeDo 2.0</strong></td><td>7–10 лет</td><td>Блочное (визуальное)</td><td>Беспроводное, интуитивное, готовые проекты</td></tr>
+    <tr><td>LEGO Mindstorms EV3</td><td>10–16 лет</td><td>Блочное + Python</td><td>Более сложный, больше датчиков</td></tr>
+    <tr><td>Arduino</td><td>12+ лет</td><td>Текстовое (C++)</td><td>Требует пайки, программирования кода</td></tr>
+    <tr><td>Makeblock mBot</td><td>8–12 лет</td><td>Блочное (Scratch)</td><td>Дешевле, но менее надёжный</td></tr>
+  </table>
+  <div class="callout"><strong>Вывод:</strong> WeDo 2.0 — идеальный выбор для начинающих. Он не требует предварительных знаний, прост в сборке и программировании, но при этом даёт полноценное понимание основ робототехники.</div>
+  </div>
+
+  <div class="sub"><h4>1.9 Как организовать рабочее место</h4>
+  <p>Правильная организация рабочего места — залог продуктивных занятий. Вот рекомендации для домашнего или классного использования:</p>
+  <ul style="margin:10px 0 10px 20px;line-height:1.9;font-size:.93rem;">
+    <li><strong>Стол:</strong> Минимум 80×60 см, устойчивый, с ровной поверхностью</li>
+    <li><strong>Освещение:</strong> Яркий свет (не менее 500 люкс), желательно естественный + настольная лампа</li>
+    <li><strong>Хранение:</strong> Контейнер с отсеками для сортировки деталей по типам</li>
+    <li><strong>Компьютер/планшет:</strong> На расстоянии 50–70 см от глаз, экран на уровне глаз</li>
+    <li><strong>Коврик:</strong> Резиновый или силиконовый коврик предотвратит скольжение деталей</li>
+  </ul>
+  <div class="callout"><strong>Совет педагогу:</strong> В классе организуйте станции по 2–3 ученика. Каждая станция — один набор WeDo 2.0, один компьютер/планшет. Это развивает навыки командной работы.</div>
+  </div>
+
+  <div class="sub"><h4>1.10 Первый запуск: пошаговая инструкция</h4>
+  <p>Перед началом работы с роботом необходимо правильно настроить оборудование. Следуйте этой инструкции:</p>
+  <div class="prac-steps">
+    <div class="prac-step"><p><strong>Установите батарейки в СмартХаб.</strong> Откройте отсек на нижней стороне, вставьте 2 батарейки AA (LR6), соблюдая полярность (+/−). Закройте крышку до щелчка.</p></div>
+    <div class="prac-step"><p><strong>Скачайте приложение LEGO Education WeDo 2.0.</strong> Доступно бесплатно в App Store, Google Play, Microsoft Store или на сайте education.lego.com.</p></div>
+    <div class="prac-step"><p><strong>Включите Bluetooth на устройстве.</strong> Убедитесь, что Bluetooth активен и устройство находится в режиме обнаружения.</p></div>
+    <div class="prac-step"><p><strong>Включите СмартХаб.</strong> Нажмите зелёную кнопку на верхней панели. Индикатор замигает синим — хаб ищет подключение.</p></div>
+    <div class="prac-step"><p><strong>Подключитесь в приложении.</strong> Откройте приложение, нажмите «Подключить», выберите ваш СмартХаб из списка. Индикатор загорится постоянным синим — подключение установлено!</p></div>
+  </div>
+  <div class="callout"><strong>Проблема?</strong> Если хаб не обнаруживается: 1) Проверьте батарейки (должны быть новыми), 2) Перезагрузите Bluetooth на устройстве, 3) Убедитесь, что хаб находится в радиусе 10 метров от устройства.</div>
+  </div>
+
+  <div style="text-align:center;margin-top:20px;">
+    <button class="btn secondary" onclick="show('r2')">Следующий раздел →</button>
+  </div>
+</section>
+
+<!-- SECTION 2 -->
+<section id="r2" class="section">
+  <h2 class="section-title">Раздел 2: СмартХаб</h2>
+  <div class="read-bar-wrap"><div class="read-bar" id="rb-r2"></div></div>
+  <img src="600001982969b0.webp" alt="СмартХаб LEGO WeDo 2.0" class="sec-img">
+
+  <div class="sub"><p>СмартХаб — это программируемый управляющий блок, «мозг» робота WeDo 2.0. Он принимает команды от программы, управляет моторами, считывает данные с датчиков и передаёт информацию на компьютер или планшет по беспроводному каналу Bluetooth. Без СмартХаба робот — просто набор деталей.</p></div>
+
+  <div class="sub"><h4>2.1 Технические характеристики</h4>
+  <table class="info-table">
+    <tr><th>Параметр</th><th>Значение</th></tr>
+    <tr><td>Процессор</td><td>ARM Cortex-M0, 48 МГц</td></tr>
+    <tr><td>Беспроводная связь</td><td>Bluetooth 4.0 Low Energy</td></tr>
+    <tr><td>Количество портов</td><td>2 (для моторов и датчиков)</td></tr>
+    <tr><td>Питание</td><td>2 батарейки AA (1.5 В каждая)</td></tr>
+    <tr><td>Время работы</td><td>до 8 часов</td></tr>
+    <tr><td>Вес</td><td>45 г (без батареек)</td></tr>
+    <tr><td>Габариты</td><td>85 × 58 × 32 мм</td></tr>
+    <tr><td>Рабочая температура</td><td>0°C … +40°C</td></tr>
+  </table>
+  <div class="callout"><strong>Что такое Bluetooth LE?</strong> Low Energy (малое энергопотребление) — версия Bluetooth, специально разработанная для устройств с батарейным питанием. Потребляет в 10 раз меньше энергии, чем обычный Bluetooth, при дальности связи до 10 метров.</div>
+  </div>
+
+  <div class="sub"><h4>2.2 Подключение к устройству</h4>
+  <p>Пошаговая инструкция подключения:</p>
+  <div class="scheme">1. Вставьте 2 батарейки AA в отсек СмартХаба
+2. Нажмите зелёную кнопку — индикатор начнёт мигать синим
+3. Откройте приложение LEGO Education WeDo 2.0
+4. Нажмите кнопку «Подключить» (значок Bluetooth)
+5. Выберите ваш хаб из списка устройств
+6. Индикатор загорится зелёным — хаб готов к работе!</div>
+  </div>
+
+  <div class="sub"><h4>2.3 Индикация состояния</h4>
+  <table class="info-table">
+    <tr><th>Цвет индикатора</th><th>Режим</th><th>Что делать</th></tr>
+    <tr><td>🔵 Мигающий синий</td><td>Поиск устройства</td><td>Откройте приложение и подключитесь</td></tr>
+    <tr><td>🔵 Постоянный синий</td><td>Подключение установлено</td><td>Можно начинать программирование</td></tr>
+    <tr><td>🟢 Зелёный</td><td>Выполнение программы</td><td>Программа запущена</td></tr>
+    <tr><td>🔴 Красный</td><td>Низкий заряд батарей</td><td>Замените батарейки</td></tr>
+    <tr><td>🔴 Мигающий красный</td><td>Ошибка / перегрев</td><td>Выключите и дайте остыть</td></tr>
+  </table>
+  </div>
+
+  <div class="sub"><h4>2.4 Уход и эксплуатация</h4>
+  <p>Правила бережного обращения: не роняйте хаб (удар может повредить плату), избегайте попадания влаги и прямых солнечных лучей. При длительном хранении (более 2 недель) вынимайте батарейки — это предотвратит их протечку. Протирайте корпус сухой мягкой тканью.</p>
+  </div>
+
+  <div class="sub"><h4>2.5 Режим энергосбережения</h4>
+  <p>СмартХаб автоматически переходит в спящий режим через <strong>15 минут бездействия</strong>. В спящем режиме потребление тока снижается до 30 мкА — это в 1000 раз меньше, чем в активном режиме. Такой подход значительно продлевает срок службы батареек.</p>
+  <div class="callout"><strong>Совет:</strong> Если хаб не реагирует — возможно, он перешёл в спящий режим. Нажмите кнопку включения для пробуждения. Если это не помогает — замените батарейки.</div>
+  </div>
+
+  <div class="sub"><h4>2.6 Порты СмартХаба: что можно подключить</h4>
+  <p>СмартХаб имеет два универсальных порта — к каждому можно подключить мотор или датчик. Порты автоматически определяют тип подключённого устройства. Это означает, что вы можете гибко менять конфигурацию робота без перенастройки.</p>
+  <table class="info-table">
+    <tr><th>Порт</th><th>Что подключается</th><th>Обозначение в программе</th></tr>
+    <tr><td>Порт 1</td><td>Мотор или любой датчик</td><td>Motor 1 / Sensor 1</td></tr>
+    <tr><td>Порт 2</td><td>Мотор или любой датчик</td><td>Motor 2 / Sensor 2</td></tr>
+  </table>
+  <div class="callout"><strong>Совет:</strong> Принято подключать мотор к порту 1, а датчик — к порту 2. Это упрощает чтение программы и снижает вероятность ошибок при написании кода.</div>
+  </div>
+
+  <img src="смарт хаба.webp.jpg" alt="Двойной интерфейс СмартХаба — мотор и датчики WeDo 2.0" class="sec-img">
+
+  <div class="sub"><h4>2.7 Совместимость с программным обеспечением</h4>
+  <p>СмартХаб WeDo 2.0 работает с несколькими программными средами, что делает его универсальным инструментом обучения:</p>
+  <table class="info-table">
+    <tr><th>Среда</th><th>Тип</th><th>Возраст</th><th>Особенности</th></tr>
+    <tr><td>LEGO Education WeDo 2.0</td><td>Блочная</td><td>7–10 лет</td><td>Официальная, с учебными проектами</td></tr>
+    <tr><td>Scratch 3.0</td><td>Блочная</td><td>8–14 лет</td><td>Бесплатная, огромное сообщество</td></tr>
+    <tr><td>MicroPython</td><td>Текстовая</td><td>12+ лет</td><td>Настоящий язык программирования</td></tr>
+  </table>
+  </div>
+
+  <div class="sub"><h4>2.8 Индикация и диагностика СмартХаба</h4>
+  <p>Светодиодный индикатор на СмартХабе сообщает о состоянии устройства. Понимание сигналов поможет быстро диагностировать проблемы:</p>
+  <table class="info-table">
+    <tr><th>Цвет/режим</th><th>Значение</th><th>Действие</th></tr>
+    <tr><td>🔵 Мигает синим</td><td>Поиск Bluetooth-подключения</td><td>Подключитесь через приложение</td></tr>
+    <tr><td>🔵 Постоянный синий</td><td>Подключено к устройству</td><td>Всё в порядке, можно работать</td></tr>
+    <tr><td>🟢 Зелёный</td><td>Хаб включён, но не подключён</td><td>Откройте приложение и подключитесь</td></tr>
+    <tr><td>🔴 Красный</td><td>Ошибка или низкий заряд батареи</td><td>Замените батарейки</td></tr>
+    <tr><td>🟠 Оранжевый</td><td>Обновление прошивки</td><td>Не выключайте хаб!</td></tr>
+  </table>
+  </div>
+
+  <div class="sub"><h4>2.9 Уход и обслуживание СмартХаба</h4>
+  <p>Правильный уход продлит срок службы СмартХаба на годы:</p>
+  <ul style="margin:10px 0 10px 20px;line-height:1.9;font-size:.93rem;">
+    <li><strong>Хранение:</strong> В сухом месте при температуре +5...+40°C, вдали от прямых солнечных лучей</li>
+    <li><strong>Чистка:</strong> Протирайте сухой мягкой тканью. Не используйте спирт или растворители!</li>
+    <li><strong>Батарейки:</strong> Извлекайте при длительном хранении (более 1 месяца)</li>
+    <li><strong>Порты:</strong> Не вставляйте посторонние предметы, подключайте только оригинальные датчики/моторы</li>
+    <li><strong>Падения:</strong> Избегайте ударов и падений — внутри хрупкая электроника</li>
+  </ul>
+  </div>
+
+  <div class="sub"><h4>2.10 Типичные проблемы и их решение</h4>
+  <table class="info-table">
+    <tr><th>Проблема</th><th>Причина</th><th>Решение</th></tr>
+    <tr><td>Хаб не включается</td><td>Разряжены батарейки</td><td>Замените на новые AA (LR6)</td></tr>
+    <tr><td>Не подключается по Bluetooth</td><td>Bluetooth выключен или хаб далеко</td><td>Включите Bluetooth, поднесите ближе</td></tr>
+    <tr><td>Мотор не вращается</td><td>Неправильное подключение или программа</td><td>Проверьте кабель, перезапустите программу</td></tr>
+    <tr><td>Датчик не реагирует</td><td>Загрязнение или неисправность</td><td>Протрите датчик, проверьте в другом порту</td></tr>
+    <tr><td>Индикатор мигает красным</td><td>Критически низкий заряд</td><td>Немедленно замените батарейки</td></tr>
+  </table>
+  </div>
+
+  <div style="text-align:center;margin-top:20px;">
+    <button class="btn secondary" onclick="show('r1')">← Назад</button>
+    <button class="btn" onclick="show('r3')" style="margin-left:10px">Следующий раздел →</button>
+  </div>
+</section>
+
+<!-- SECTION 3 -->
+<section id="r3" class="section">
+  <h2 class="section-title">Раздел 3: Моторы и датчики</h2>
+  <div class="read-bar-wrap"><div class="read-bar" id="rb-r3"></div></div>
+  <img src="orig.webp" alt="Средний мотор LEGO WeDo 2.0" class="sec-img" style="max-width: 340px !important; width: 50% !important;">
+
+  <div class="sub"><p>Мотор и датчики — это «мышцы» и «органы чувств» робота. Мотор преобразует электрическую энергию в механическое движение, а датчики собирают информацию об окружающем мире и передают её в СмартХаб для принятия решений. Без датчиков робот «слеп», без мотора — неподвижен.</p></div>
+
+  <div class="sub"><h4>3.1 Мотор WeDo 2.0</h4>
+  <table class="info-table">
+    <tr><th>Параметр</th><th>Значение</th></tr>
+    <tr><td>Максимальная скорость</td><td>150 об/мин</td></tr>
+    <tr><td>Крутящий момент</td><td>~30 Н·мм</td></tr>
+    <tr><td>Управление мощностью</td><td>0–100% (программно)</td></tr>
+    <tr><td>Направление вращения</td><td>По часовой / против часовой</td></tr>
+    <tr><td>Подключение</td><td>Порт 1 или 2 СмартХаба</td></tr>
+  </table>
+  <div class="callout"><strong>Важно:</strong> Мотор WeDo 2.0 имеет встроенный редуктор, который уже снижает скорость и увеличивает момент. Для ещё большей силы используйте дополнительные понижающие передачи из шестерён набора.</div>
+  </div>
+
+  <div class="sub"><h4>3.2 Датчик движения (ИК-дальномер)</h4>
+  <p>Датчик использует инфракрасное излучение: испускает ИК-луч и измеряет время его отражения от объекта. Чем ближе объект — тем быстрее возвращается сигнал.</p>
+  <table class="info-table">
+    <tr><th>Параметр</th><th>Значение</th></tr>
+    <tr><td>Диапазон измерения</td><td>0–10 см</td></tr>
+    <tr><td>Дискретность</td><td>0.5 см</td></tr>
+    <tr><td>Частота опроса</td><td>50 Гц (50 измерений/сек)</td></tr>
+    <tr><td>Принцип работы</td><td>Инфракрасное отражение</td></tr>
+    <tr><td>Применение</td><td>Препятствия, подсчёт объектов, торможение</td></tr>
+  </table>
+  </div>
+
+  <div class="sub"><h4>3.3 Датчик наклона</h4>
+  <p>Датчик наклона основан на MEMS-акселерометре — микроскопическом механическом устройстве, измеряющем проекцию силы тяжести по трём осям. Это позволяет определить ориентацию датчика в пространстве.</p>
+  <table class="info-table">
+    <tr><th>Значение</th><th>Положение</th><th>Применение</th></tr>
+    <tr><td><code>up</code></td><td>Наклон вперёд (вверх)</td><td>Движение вперёд</td></tr>
+    <tr><td><code>down</code></td><td>Наклон назад (вниз)</td><td>Движение назад</td></tr>
+    <tr><td><code>left</code></td><td>Наклон влево</td><td>Поворот влево</td></tr>
+    <tr><td><code>right</code></td><td>Наклон вправо</td><td>Поворот вправо</td></tr>
+    <tr><td><code>no_tilt</code></td><td>Горизонтально</td><td>Стоп</td></tr>
+    <tr><td><code>shake</code></td><td>Тряска</td><td>Звуковой сигнал / спецдействие</td></tr>
+  </table>
+  </div>
+
+  <div class="sub"><h4>3.4 Дополнительные датчики LEGO Education</h4>
+  <p>Экосистема LEGO Education позволяет расширять возможности набора дополнительными датчиками. Датчик цвета распознаёт 8 цветов и интенсивность отражённого света — незаменим для следования по линии. Гироскоп измеряет угол поворота с точностью до 1°. Ультразвуковой датчик работает на расстоянии до 50 см.</p>
+  </div>
+
+  <div class="sub"><h4>3.5 Диагностика неисправностей</h4>
+  <table class="info-table">
+    <tr><th>Проблема</th><th>Возможная причина</th><th>Решение</th></tr>
+    <tr><td>Мотор не вращается</td><td>Нет подключения к порту</td><td>Проверьте разъём мотора</td></tr>
+    <tr><td>Мотор вращается слабо</td><td>Низкий заряд батарей</td><td>Замените батарейки</td></tr>
+    <tr><td>Датчик не реагирует</td><td>Линза заслонена деталями</td><td>Освободите линзу датчика</td></tr>
+    <tr><td>Датчик даёт неверные значения</td><td>Загрязнение линзы</td><td>Протрите влажной салфеткой</td></tr>
+    <tr><td>Хаб не видит датчик</td><td>Неправильный порт в программе</td><td>Проверьте номер порта в блоке</td></tr>
+  </table>
+  </div>
+
+  <div class="sub"><h4>3.6 Принцип работы ИК-датчика подробнее</h4>
+  <p>Датчик движения WeDo 2.0 работает по принципу <strong>активной инфракрасной локации</strong>. Он состоит из двух элементов: ИК-светодиода (излучатель) и фотодиода (приёмник). Светодиод непрерывно испускает инфракрасный луч с частотой 38 кГц. Когда луч отражается от объекта, фотодиод фиксирует отражённый сигнал. Чем ближе объект — тем интенсивнее отражение и тем меньше значение, возвращаемое датчиком.</p>
+  <div class="callout"><strong>Почему ИК, а не ультразвук?</strong> ИК-датчик дешевле, компактнее и потребляет меньше энергии. Его недостаток — зависимость от цвета и отражающих свойств поверхности: тёмные объекты поглощают ИК-излучение и могут не обнаруживаться на максимальной дистанции.</div>
+  </div>
+
+  <div class="sub"><h4>3.7 Практические советы по работе с датчиками</h4>
+  <ul style="margin:10px 0 10px 20px;line-height:1.9;font-size:.93rem;">
+    <li><strong>Датчик движения:</strong> устанавливайте строго горизонтально, направляя линзу вперёд. Избегайте попадания прямого солнечного света — он создаёт помехи.</li>
+    <li><strong>Датчик наклона:</strong> перед использованием убедитесь, что он находится в горизонтальном положении — это исходная точка отсчёта.</li>
+    <li><strong>Оба датчика:</strong> подключайте к хабу до включения программы — горячее подключение может вызвать ошибку распознавания.</li>
+    <li><strong>Провода:</strong> закрепляйте кабели датчиков так, чтобы они не натягивались при движении робота — это предотвратит случайное отключение.</li>
+  </ul>
+  </div>
+
+  <div class="sub"><h4>3.7 Практические эксперименты с датчиком движения</h4>
+  <p>Датчик движения — один из самых универсальных. Вот несколько экспериментов для понимания его работы:</p>
+  <div class="prac-steps">
+    <div class="prac-step"><p><strong>Эксперимент 1: Определение дальности.</strong> Поместите лист бумаги перед датчиком. Медленно отодвигайте его, наблюдая за показаниями в приложении. Максимальная дальность — 15 см, но надёжное обнаружение — до 10 см.</p></div>
+    <div class="prac-step"><p><strong>Эксперимент 2: Влияние цвета.</strong> Поднесите к датчику объекты разных цветов (белый, чёрный, красный). Чёрные объекты обнаруживаются хуже — они поглощают инфракрасный свет!</p></div>
+    <div class="prac-step"><p><strong>Эксперимент 3: Прозрачные объекты.</strong> Попробуйте обнаружить стекло или прозрачный пластик. Датчик их «не видит» — инфракрасный луч проходит насквозь.</p></div>
+  </div>
+  </div>
+
+  <div class="sub"><h4>3.8 Калибровка датчика наклона</h4>
+  <p>Датчик наклона обычно не требует калибровки, но иногда может давать неточные показания. Вот как его проверить:</p>
+  <ol style="margin:10px 0 10px 20px;line-height:1.9;font-size:.93rem;">
+    <li>Положите датчик на ровную горизонтальную поверхность</li>
+    <li>Откройте приложение WeDo 2.0, подключите датчик</li>
+    <li>Проверьте показания — должно быть «Нет наклона» (0)</li>
+    <li>Наклоните датчик в каждую из 6 сторон, убедитесь что все положения распознаются</li>
+    <li>Если датчик ошибается — попробуйте переподключить его или заменить</li>
+  </ol>
+  </div>
+
+  <div class="sub"><h4>3.9 Комбинирование датчиков: продвинутые техники</h4>
+  <p>Настоящая мощь робототехники раскрывается при комбинировании нескольких датчиков. Примеры:</p>
+  <table class="info-table">
+    <tr><th>Комбинация</th><th>Применение</th><th>Пример программы</th></tr>
+    <tr><td>Датчик движения + Мотор</td><td>Избегание препятствий</td><td>ЕСЛИ расстояние < 5 см → остановить мотор</td></tr>
+    <tr><td>Датчик наклона + Мотор</td><td>Балансирующий робот</td><td>ЕСЛИ наклон вперёд → мотор назад</td></tr>
+    <tr><td>2 датчика движения</td><td>Следование за объектом</td><td>Оба датчика видят объект → ехать вперёд</td></tr>
+  </table>
+  </div>
+
+  <div style="text-align:center;margin-top:20px;">
+    <button class="btn secondary" onclick="show('r2')">← Назад</button>
+    <button class="btn" onclick="show('r4')" style="margin-left:10px">Следующий раздел →</button>
+  </div>
+</section>
+
+<!-- SECTION 4 -->
+<section id="r4" class="section">
+  <h2 class="section-title">Раздел 4: Механические передачи</h2>
+  <div class="read-bar-wrap"><div class="read-bar" id="rb-r4"></div></div>
+  <img src="epy9hgnr6wtf196s5go1u434ibzqoztj.gif" alt="Механические передачи" class="sec-img">
+
+  <div class="sub"><p>Механическая передача — это устройство, которое передаёт вращение от мотора к рабочему органу робота (колёсам, захвату, конвейеру). Правильный выбор передачи позволяет оптимизировать скорость и силу: нельзя одновременно иметь максимальную скорость и максимальную силу — это фундаментальный закон механики.</p></div>
+
+  <div class="sub"><h4>4.1 Понижающая и повышающая передачи</h4>
+  <p>Передаточное число <strong>i = Z₂ / Z₁</strong>, где Z₁ — зубья ведущей шестерни, Z₂ — зубья ведомой.</p>
+  <table class="info-table">
+    <tr><th>Тип передачи</th><th>Условие</th><th>Скорость</th><th>Момент</th><th>Применение</th></tr>
+    <tr><td>Понижающая</td><td>i &gt; 1 (Z₂ &gt; Z₁)</td><td>↓ Уменьшается</td><td>↑ Увеличивается</td><td>Тягачи, подъёмники</td></tr>
+    <tr><td>Повышающая</td><td>i &lt; 1 (Z₂ &lt; Z₁)</td><td>↑ Увеличивается</td><td>↓ Уменьшается</td><td>Гоночные модели</td></tr>
+    <tr><td>Прямая</td><td>i = 1 (Z₂ = Z₁)</td><td>= Не меняется</td><td>= Не меняется</td><td>Передача без изменений</td></tr>
+  </table>
+  <div class="callout"><strong>Пример расчёта:</strong> Шестерня 8 зубьев (ведущая) + шестерня 24 зуба (ведомая) → i = 24/8 = 3. Скорость уменьшается в 3 раза, момент увеличивается в 3 раза.</div>
+  </div>
+
+  <div class="sub"><h4>4.2 Червячная передача</h4>
+  <p>Червячная передача — особый вид, где червяк (винт) вращает червячное колесо. Ключевое свойство — <strong>самоторможение</strong>: колесо не может вращать червяк в обратную сторону. Это означает, что груз, поднятый лебёдкой с червячной передачей, останется на месте даже при отключении мотора.</p>
+  <table class="info-table">
+    <tr><th>Параметр</th><th>Значение</th></tr>
+    <tr><td>Передаточное число</td><td>i = число зубьев колеса (например, 24:1)</td></tr>
+    <tr><td>КПД</td><td>50–70%</td></tr>
+    <tr><td>Самоторможение</td><td>Да (обратное вращение невозможно)</td></tr>
+    <tr><td>Применение</td><td>Лебёдки, подъёмники, краны, ворота</td></tr>
+  </table>
+  </div>
+
+  <div class="sub"><h4>4.3 Ременная передача</h4>
+  <p>Ременная передача использует резиновые ремни для соединения шкивов. Главные преимущества: можно соединять удалённые валы, ремень смягчает рывки и вибрацию, при перегрузке ремень проскальзывает — это защищает мотор от поломки.</p>
+  <div class="callout"><strong>КПД ременной передачи ~95%</strong> — это один из лучших показателей среди всех типов передач. Потери минимальны, что делает её идеальной для конвейеров и транспортёров.</div>
+  </div>
+
+  <div class="sub"><h4>4.4 Цилиндрические зубчатые передачи</h4>
+  <p>В наборе WeDo 2.0 есть три размера цилиндрических шестерён: 8, 16 и 24 зуба. Они позволяют создавать разные передаточные числа. При зацеплении двух шестерён они вращаются в <strong>противоположных направлениях</strong>. Для одинакового направления нужна промежуточная (паразитная) шестерня.</p>
+  <table class="info-table">
+    <tr><th>Пара шестерён</th><th>Передаточное число</th><th>Изменение скорости</th></tr>
+    <tr><td>8 → 16 зубьев</td><td>i = 2</td><td>Скорость ÷ 2, момент × 2</td></tr>
+    <tr><td>8 → 24 зуба</td><td>i = 3</td><td>Скорость ÷ 3, момент × 3</td></tr>
+    <tr><td>16 → 24 зуба</td><td>i = 1.5</td><td>Скорость ÷ 1.5, момент × 1.5</td></tr>
+    <tr><td>24 → 8 зубьев</td><td>i = 0.33</td><td>Скорость × 3, момент ÷ 3</td></tr>
+  </table>
+  </div>
+
+  <div class="sub"><h4>4.5 Конические шестерни</h4>
+  <p>Конические шестерни позволяют передавать вращение под углом 90°. Это открывает возможности для создания сложных механизмов: поворотных платформ, манипуляторов, приводов с изменением направления движения. Требуют точной установки — оси должны пересекаться строго под прямым углом.</p>
+  </div>
+
+  <div class="sub"><h4>4.6 Закон сохранения мощности</h4>
+  <p>Любая механическая передача подчиняется фундаментальному закону физики: <strong>мощность не создаётся и не исчезает</strong> (с учётом потерь на трение). Это означает, что если передача увеличивает момент — она пропорционально уменьшает скорость, и наоборот.</p>
+  <div class="callout">
+    <strong>Формула мощности:</strong> P = M × ω, где P — мощность (Вт), M — крутящий момент (Н·м), ω — угловая скорость (рад/с).<br><br>
+    <strong>Практический вывод:</strong> Мотор WeDo 2.0 имеет фиксированную мощность ~0.5 Вт. Понижающая передача i=3 даёт момент в 3 раза больше, но скорость в 3 раза меньше. Суммарная мощность остаётся той же (минус потери на трение).
+  </div>
+  </div>
+
+  <div class="sub"><h4>4.7 Выбор передачи для конкретной задачи</h4>
+  <table class="info-table">
+    <tr><th>Задача</th><th>Рекомендуемая передача</th><th>Почему</th></tr>
+    <tr><td>Буксировка тяжёлого груза</td><td>Червячная (i=24)</td><td>Максимальный момент + самоторможение</td></tr>
+    <tr><td>Быстрый гоночный робот</td><td>Повышающая (i=0.33)</td><td>Максимальная скорость</td></tr>
+    <tr><td>Конвейерная лента</td><td>Ременная</td><td>Плавность, защита от перегрузки</td></tr>
+    <tr><td>Поворотный механизм</td><td>Конические шестерни</td><td>Передача под углом 90°</td></tr>
+    <tr><td>Универсальный робот</td><td>Понижающая 8→24 (i=3)</td><td>Баланс скорости и силы</td></tr>
+  </table>
+  </div>
+
+  <div class="gear-calc">
+    <h4>⚙️ Калькулятор передаточного числа</h4>
+    <div class="gear-inputs">
+      <div class="gear-field">
+        <label>Зубья ведущей (Z₁)</label>
+        <input type="number" id="gc-z1" value="8" min="1" max="100" oninput="calcGear()">
+      </div>
+      <div class="gear-field">
+        <label>Зубья ведомой (Z₂)</label>
+        <input type="number" id="gc-z2" value="24" min="1" max="100" oninput="calcGear()">
+      </div>
+      <div class="gear-field">
+        <label>Скорость мотора (об/мин)</label>
+        <input type="number" id="gc-rpm" value="150" min="1" max="1000" oninput="calcGear()">
+      </div>
+    </div>
+    <div class="gear-result">
+      <div class="gear-chip highlight" id="gc-i"><div class="chip-label">Передаточное число i</div><div class="chip-val">—</div></div>
+      <div class="gear-chip" id="gc-type"><div class="chip-label">Тип передачи</div><div class="chip-val">—</div></div>
+      <div class="gear-chip" id="gc-out"><div class="chip-label">Скорость на выходе</div><div class="chip-val">—</div></div>
+      <div class="gear-chip" id="gc-moment"><div class="chip-label">Изменение момента</div><div class="chip-val">—</div></div>
+    </div>
+  </div>
+
+  <div class="sub"><h4>4.7 Расчёт передаточного числа: практические примеры</h4>
+  <p>Передаточное число (i) — ключевая характеристика любой передачи. Давайте разберём расчёты на конкретных примерах из набора WeDo 2.0:</p>
+  <div class="callout">
+    <strong>Пример 1:</strong> Ведущая шестерня 8 зубьев, ведомая 24 зуба.<br>
+    i = Z₂ / Z₁ = 24 / 8 = 3<br>
+    <strong>Результат:</strong> Скорость уменьшается в 3 раза, сила увеличивается в 3 раза. Робот поедет медленнее, но сможет тащить больший груз.
+  </div>
+  <div class="callout">
+    <strong>Пример 2:</strong> Ведущая шестерня 24 зуба, ведомая 8 зубьев.<br>
+    i = Z₂ / Z₁ = 8 / 24 = 0,33<br>
+    <strong>Результат:</strong> Скорость увеличивается в 3 раза, сила уменьшается в 3 раза. Робот поедет быстрее, но не сможет преодолевать препятствия.
+  </div>
+  </div>
+
+  <div class="sub"><h4>4.8 КПД передач: потери энергии</h4>
+  <p>Ни одна передача не передаёт 100% энергии — часть теряется на трение. Вот КПД (коэффициент полезного действия) разных типов передач:</p>
+  <table class="info-table">
+    <tr><th>Тип передачи</th><th>КПД</th><th>Потери энергии</th></tr>
+    <tr><td>Зубчатая (прямозубая)</td><td>96–98%</td><td>2–4% на трение зубьев</td></tr>
+    <tr><td>Коническая</td><td>94–96%</td><td>4–6% из-за сложной геометрии</td></tr>
+    <tr><td>Червячная</td><td>40–80%</td><td>20–60% из-за скольжения</td></tr>
+    <tr><td>Ременная</td><td>92–96%</td><td>4–8% на проскальзывание ремня</td></tr>
+  </table>
+  <div class="callout"><strong>Практический вывод:</strong> Если нужна максимальная эффективность — используйте прямозубые шестерни. Червячная передача неэффективна, но незаменима там, где нужно самоторможение (подъёмники, лебёдки).</div>
+  </div>
+
+  <div class="sub"><h4>4.9 Многоступенчатые передачи</h4>
+  <p>Для получения большого передаточного числа используют несколько передач последовательно. Общее передаточное число равно произведению всех ступеней:</p>
+  <div class="scheme">Ступень 1: i₁ = 24/8 = 3
+Ступень 2: i₂ = 24/8 = 3
+Общее: i_общ = i₁ × i₂ = 3 × 3 = 9
+
+Результат: скорость уменьшается в 9 раз, сила увеличивается в 9 раз!</div>
+  <p>Такая конструкция позволяет роботу поднимать грузы, в несколько раз превышающие его собственный вес.</p>
+  </div>
+
+  <div class="sub"><h4>4.10 Типичные ошибки при сборке передач</h4>
+  <table class="info-table">
+    <tr><th>Ошибка</th><th>Последствия</th><th>Как исправить</th></tr>
+    <tr><td>Слишком плотное зацепление</td><td>Шестерни заклинивают, мотор перегревается</td><td>Увеличьте расстояние между осями на 0,5–1 мм</td></tr>
+    <tr><td>Слишком слабое зацепление</td><td>Шестерни проскальзывают, теряется мощность</td><td>Уменьшите расстояние, проверьте крепление</td></tr>
+    <tr><td>Оси не параллельны</td><td>Неравномерный износ, шум, вибрация</td><td>Используйте балки LEGO для точного позиционирования</td></tr>
+    <tr><td>Грязь в зацеплении</td><td>Повышенное трение, быстрый износ</td><td>Протрите шестерни сухой тканью</td></tr>
+  </table>
+  </div>
+
+  <div style="text-align:center;margin-top:20px;">
+    <button class="btn secondary" onclick="show('r3')">← Назад</button>
+    <button class="btn" onclick="show('r5')" style="margin-left:10px">Следующий раздел →</button>
+  </div>
+</section>
+
+<!-- SECTION 5 -->
+<section id="r5" class="section">
+  <h2 class="section-title">Раздел 5: Программирование в WeDo 2.0</h2>
+  <div class="read-bar-wrap"><div class="read-bar" id="rb-r5"></div></div>
+  <img src="5.webp" alt="Блок-схема программирования WeDo 2.0" class="sec-img">
+
+  <div class="sub"><p>Программирование в WeDo 2.0 — это визуальное блочное программирование. Вместо написания кода вы перетаскиваете готовые блоки и соединяете их в цепочки. Такой подход позволяет сосредоточиться на логике алгоритма, а не на синтаксисе языка. Приложение доступно бесплатно для Windows, macOS, iOS и Android.</p></div>
+
+  <div class="sub"><h4>5.1 Интерфейс среды программирования</h4>
+  <p>Интерфейс разделён на три зоны: <strong>палитра блоков</strong> (категории: моторы, датчики, управление, звук, циклы), <strong>рабочая область</strong> (сюда перетаскиваются блоки для создания программы) и <strong>панель управления</strong> (кнопки запуска/остановки, индикатор подключения хаба).</p>
+  </div>
+
+  <img src="интерфейс.png" alt="Интерфейс среды программирования WeDo 2.0" class="sec-img">
+
+  <div class="sub"><h4>5.2 Основные блоки программирования</h4>
+  <table class="info-table">
+    <tr><th>Блок</th><th>Категория</th><th>Что делает</th></tr>
+    <tr><td>🟢 Когда флаг нажат</td><td>Управление</td><td>Запускает программу</td></tr>
+    <tr><td>⚙️ Включить мотор</td><td>Моторы</td><td>Запускает мотор с заданной мощностью и направлением</td></tr>
+    <tr><td>⏹️ Выключить мотор</td><td>Моторы</td><td>Останавливает мотор</td></tr>
+    <tr><td>⏱️ Ждать N секунд</td><td>Управление</td><td>Пауза на указанное время</td></tr>
+    <tr><td>🔁 Повторить N раз</td><td>Циклы</td><td>Повторяет вложенные блоки N раз</td></tr>
+    <tr><td>♾️ Навсегда</td><td>Циклы</td><td>Бесконечный цикл</td></tr>
+    <tr><td>❓ Если … то</td><td>Управление</td><td>Ветвление по условию</td></tr>
+    <tr><td>🔊 Звук</td><td>Звук</td><td>Воспроизводит звуковой эффект</td></tr>
+  </table>
+  </div>
+
+  <img src="датчик.webp" alt="Датчик движения LEGO WeDo 2.0" class="sec-img" style="max-width:340px;">
+
+  <div class="sub"><h4>5.3 Блоки датчиков</h4>
+  <p>Блоки датчиков используются внутри условий. Пример программы для объезда препятствий:</p>
+  <div class="scheme">🟢 Когда флаг нажат
+  ♾️ Навсегда
+    ❓ Если [датчик движения] < 5 см
+      ⏹️ Выключить мотор (оба)
+      ⏱️ Ждать 0.5 сек
+      ⚙️ Мотор назад (оба) 1 сек
+      ⚙️ Мотор вперёд (левый) 1 сек  ← поворот
+    иначе
+      ⚙️ Мотор вперёд (оба) 75%</div>
+  </div>
+
+  <div class="sub"><h4>5.4 Звук и управление</h4>
+  <p>Звуковые блоки добавляют интерактивность: робот может «говорить» о своих действиях. Доступные звуки: животные (мяу, гав), транспорт (гудок, мотор), эффекты (хлопок, свист). Звук можно привязать к любому событию — срабатыванию датчика, началу движения, завершению цикла.</p>
+  <div class="callout"><strong>Совет:</strong> Добавляйте звуки к ключевым событиям программы — это помогает отлаживать логику: вы слышите, когда срабатывает датчик или завершается цикл, даже не глядя на экран.</div>
+  </div>
+
+  <div class="sub"><h4>5.5 Сохранение и экспорт проектов</h4>
+  <p>Все проекты автоматически сохраняются в библиотеке приложения. Для обмена проектами используйте экспорт в файл <code>.wedo2</code> — его можно отправить по почте или мессенджеру. Давайте проектам осмысленные названия: «Танцующий_робот_v2» лучше, чем «Проект1».</p>
+  </div>
+
+  <div class="sub"><h4>5.6 Отладка программы: как найти ошибку</h4>
+  <p>Отладка — это процесс поиска и исправления ошибок в программе. Даже опытные программисты тратят на отладку до 50% времени. Вот систематический подход:</p>
+  <table class="info-table">
+    <tr><th>Шаг</th><th>Действие</th><th>Что ищем</th></tr>
+    <tr><td>1</td><td>Запустить программу и наблюдать</td><td>Что именно работает не так</td></tr>
+    <tr><td>2</td><td>Проверить подключение хаба</td><td>Индикатор должен гореть зелёным</td></tr>
+    <tr><td>3</td><td>Проверить номера портов в блоках</td><td>Порт в программе = порт на хабе</td></tr>
+    <tr><td>4</td><td>Упростить программу</td><td>Убрать всё лишнее, оставить минимум</td></tr>
+    <tr><td>5</td><td>Добавить звуковые маркеры</td><td>Звук = программа дошла до этой точки</td></tr>
+    <tr><td>6</td><td>Проверить условия датчиков</td><td>Правильный ли порог срабатывания</td></tr>
+  </table>
+  </div>
+
+  <div class="sub"><h4>5.7 Хорошие практики программирования</h4>
+  <p>Даже в блочном программировании есть правила хорошего стиля, которые делают программу понятной и надёжной:</p>
+  <ul style="margin:10px 0 10px 20px;line-height:1.9;font-size:.93rem;">
+    <li><strong>Давайте проектам осмысленные имена</strong> — «Объезд_препятствий_v3» понятнее, чем «Проект5»</li>
+    <li><strong>Используйте циклы вместо повторений</strong> — 1 цикл «Повторить 4 раза» лучше, чем 4 одинаковых блока</li>
+    <li><strong>Тестируйте по частям</strong> — сначала проверьте движение, потом добавляйте датчики</li>
+    <li><strong>Сохраняйте рабочие версии</strong> — перед изменениями сделайте копию проекта</li>
+    <li><strong>Не делайте программу слишком сложной</strong> — простое решение надёжнее сложного</li>
+  </ul>
+  </div>
+
+  <div style="text-align:center;margin-top:20px;">
+    <button class="btn secondary" onclick="show('r4')">← Назад</button>
+    <button class="btn" onclick="show('r6')" style="margin-left:10px">Следующий раздел →</button>
+  </div>
+</section>
+
+<!-- SECTION 6 -->
+<section id="r6" class="section">
+  <h2 class="section-title">Раздел 6: Алгоритмы и циклы</h2>
+  <div class="read-bar-wrap"><div class="read-bar" id="rb-r6"></div></div>
+  <img src="https://placehold.co/680x220/1a3a5c/ffffff?text=%F0%9F%A7%A0+%D0%90%D0%BB%D0%B3%D0%BE%D1%80%D0%B8%D1%82%D0%BC+%E2%80%94+%D0%BF%D0%BE%D1%81%D0%BB%D0%B5%D0%B4%D0%BE%D0%B2%D0%B0%D1%82%D0%B5%D0%BB%D1%8C%D0%BD%D0%BE%D1%81%D1%82%D1%8C+%D0%BA%D0%BE%D0%BC%D0%B0%D0%BD%D0%B4" alt="Алгоритмы" class="sec-img">
+
+  <div class="sub"><p>Алгоритм — это точная последовательность команд для решения задачи. Любая программа для робота — это алгоритм. Умение строить алгоритмы — фундаментальный навык программиста и инженера. В WeDo 2.0 алгоритмы строятся из блоков, которые соединяются в цепочки.</p></div>
+
+  <div class="sub"><h4>6.1 Линейные алгоритмы</h4>
+  <p>Простейший тип алгоритма — команды выполняются строго по порядку, одна за другой. Линейные алгоритмы легко читаются и отлаживаются, но не позволяют роботу реагировать на изменения среды.</p>
+  <div class="scheme">🟢 Старт
+  ⚙️ Мотор вперёд 75%
+  ⏱️ Ждать 2 секунды
+  ⏹️ Стоп
+  ⏱️ Ждать 1 секунду
+  ⚙️ Мотор назад 75%
+  ⏱️ Ждать 2 секунды
+  ⏹️ Стоп</div>
+  </div>
+
+  <div class="sub"><h4>6.2 Разветвляющиеся алгоритмы (условия)</h4>
+  <p>Блок «Если-иначе» позволяет роботу принимать решения на основе данных датчиков. Это делает робота «умным» — он адаптируется к изменяющейся среде. Можно создавать вложенные условия для более сложной логики.</p>
+  <div class="scheme">♾️ Навсегда
+  ❓ Если [датчик движения] < 5 см
+    → ДА:  стоп → назад 1с → поворот 1с
+    → НЕТ: вперёд 75%</div>
+  </div>
+
+  <div class="sub"><h4>6.3 Циклические алгоритмы</h4>
+  <p>Циклы позволяют многократно повторять действия без дублирования блоков. Это экономит время и делает программу компактной. В WeDo 2.0 два типа циклов: <strong>«Повторить N раз»</strong> — для конечного числа повторений, и <strong>«Навсегда»</strong> — для непрерывной работы.</p>
+  <div class="callout"><strong>Пример:</strong> Чтобы нарисовать квадрат, нужно 4 раза выполнить «вперёд + поворот 90°». Без цикла — 8 блоков. С циклом «Повторить 4 раза» — всего 3 блока!</div>
+  </div>
+
+  <div class="sub"><h4>6.4 Вложенные конструкции</h4>
+  <p>Внутри цикла может быть условие, а внутри условия — ещё один цикл. Такие «матрёшки» из блоков называются вложенными конструкциями. Они позволяют создавать сложное поведение, но требуют внимательного планирования — легко запутаться в уровнях вложенности.</p>
+  <div class="scheme">♾️ Навсегда                    ← внешний цикл
+  ❓ Если датчик наклона = shake
+    🔁 Повторить 3 раза          ← вложенный цикл
+      🔊 Звук "гудок"
+      ⏱️ Ждать 0.5 сек</div>
+  </div>
+
+  <div class="sub"><h4>6.5 Параллельные алгоритмы</h4>
+  <p>В WeDo 2.0 можно создавать несколько независимых цепочек блоков, которые запускаются одновременно при нажатии зелёного флага. Это позволяет, например, одновременно управлять движением и воспроизводить звуки, или контролировать два разных датчика параллельно.</p>
+  </div>
+
+  <div class="sub"><h4>6.6 Сравнение типов алгоритмов</h4>
+  <table class="info-table">
+    <tr><th>Тип</th><th>Структура</th><th>Когда использовать</th><th>Пример</th></tr>
+    <tr><td>Линейный</td><td>A → B → C</td><td>Простые последовательные действия</td><td>Танец: вперёд → стоп → назад</td></tr>
+    <tr><td>Разветвляющийся</td><td>Если A → B, иначе → C</td><td>Реакция на датчики</td><td>Объезд препятствий</td></tr>
+    <tr><td>Циклический</td><td>Повторить N раз {A}</td><td>Повторяющиеся действия</td><td>Рисование квадрата</td></tr>
+    <tr><td>Вложенный</td><td>Цикл {Если {Цикл}}</td><td>Сложное поведение</td><td>Патрулирование с сигналом</td></tr>
+    <tr><td>Параллельный</td><td>A ‖ B (одновременно)</td><td>Многозадачность</td><td>Движение + мигание</td></tr>
+  </table>
+  </div>
+
+  <div class="sub"><h4>6.7 Алгоритм как способ мышления</h4>
+  <p>Алгоритмическое мышление — это умение разбивать сложную задачу на простые шаги. Этот навык полезен не только в программировании, но и в повседневной жизни. Попробуйте описать алгоритмом любое привычное действие:</p>
+  <div class="scheme">Алгоритм «Приготовить бутерброд»:
+1. Взять хлеб
+2. Если хлеб не нарезан → нарезать
+3. Намазать масло
+4. Положить начинку
+5. Повторить шаги 1–4 для второго бутерброда
+6. Подать на тарелке</div>
+  <p style="margin-top:10px;">Видите? Это тот же линейный алгоритм с условием и циклом — только вместо мотора и датчиков используются руки и глаза. Программирование роботов — это то же самое, только для машин.</p>
+  </div>
+
+  <div style="text-align:center;margin-top:20px;">
+    <button class="btn secondary" onclick="show('r5')">← Назад</button>
+    <button class="btn" onclick="show('r7')" style="margin-left:10px">Следующий раздел →</button>
+  </div>
+</section>
+
+<!-- SECTION 7 -->
+<section id="r7" class="section">
+  <h2 class="section-title">Раздел 7: Конструирование роботов</h2>
+  <div class="read-bar-wrap"><div class="read-bar" id="rb-r7"></div></div>
+  <div class="sub"><p>Конструирование — это не просто сборка деталей по инструкции. Это инженерное мышление: как сделать конструкцию прочной, лёгкой, функциональной и ремонтопригодной. Хорошо спроектированный робот работает надёжно и его легко модифицировать.</p></div>
+
+  <div class="sub"><h4>7.1 Основные приёмы сборки</h4>
+  <p>Ключевые принципы прочной конструкции:</p>
+  <table class="info-table">
+    <tr><th>Приём</th><th>Зачем нужен</th></tr>
+    <tr><td>Треугольные фермы</td><td>Треугольник — единственная фигура, не деформирующаяся под нагрузкой</td></tr>
+    <tr><td>Соединение внахлёст</td><td>Увеличивает площадь контакта и прочность стыка</td></tr>
+    <tr><td>Крепление мотора к 2+ балкам</td><td>Распределяет нагрузку, предотвращает вырывание</td></tr>
+    <tr><td>Промежуточные опоры для осей</td><td>Предотвращают прогиб длинных осей</td></tr>
+  </table>
+  </div>
+
+  <div class="sub"><h4>7.2 Устранение люфта</h4>
+  <p>Люфт — нежелательный зазор между деталями. Он снижает точность движений, вызывает вибрацию и может привести к заклиниванию шестерён. Для устранения люфта используйте:</p>
+  <ul style="margin:10px 0 10px 20px;line-height:1.8;font-size:.93rem;">
+    <li>Втулки (серые цилиндрические детали) — фиксируют ось в нужном положении</li>
+    <li>Стопорные кольца — предотвращают осевое смещение</li>
+    <li>Промежуточные опоры — для осей длиннее 5 модулей</li>
+    <li>Правильное зацепление шестерён — зубья должны входить в зацепление на 70–80% глубины</li>
+  </ul>
+  </div>
+
+  <div class="sub"><h4>7.3 Тестирование конструкции</h4>
+  <p>Перед каждым запуском проверяйте по чеклисту:</p>
+  <table class="info-table">
+    <tr><th>✓</th><th>Что проверить</th><th>Как проверить</th></tr>
+    <tr><td>☐</td><td>Свободное вращение осей</td><td>Прокрутите вручную — без заеданий</td></tr>
+    <tr><td>☐</td><td>Зацепление шестерён</td><td>Нет люфта и чрезмерного трения</td></tr>
+    <tr><td>☐</td><td>Датчики не заслонены</td><td>Линза датчика открыта</td></tr>
+    <tr><td>☐</td><td>Все соединения защёлкнуты</td><td>Слышен характерный щелчок</td></tr>
+    <tr><td>☐</td><td>Заряд батарей</td><td>Индикатор хаба не красный</td></tr>
+    <tr><td>☐</td><td>Провода не мешают движению</td><td>Провода убраны и закреплены</td></tr>
+  </table>
+  </div>
+
+  <div class="sub"><h4>7.4 Типы шасси</h4>
+  <table class="info-table">
+    <tr><th>Тип шасси</th><th>Преимущества</th><th>Недостатки</th></tr>
+    <tr><td>Колёсное (2 мотора)</td><td>Быстрое, манёвренное</td><td>Плохо на неровностях</td></tr>
+    <tr><td>Колёсное (1 мотор)</td><td>Простое, экономичное</td><td>Нет независимого поворота</td></tr>
+    <tr><td>Гусеничное</td><td>Проходимость, устойчивость</td><td>Медленнее колёсного</td></tr>
+    <tr><td>Шагающее</td><td>Оригинальность, проходимость</td><td>Сложная механика</td></tr>
+  </table>
+  </div>
+
+  <div class="sub"><h4>7.5 Устойчивость и центр масс</h4>
+  <p>Центр масс — точка, в которой сосредоточена вся масса конструкции. Для устойчивого робота он должен находиться <strong>низко и по центру</strong> опорной площади. Устанавливайте СмартХаб и батарейки как можно ниже. Широкая колея (расстояние между колёсами) также повышает устойчивость.</p>
+  <div class="callout"><strong>Правило:</strong> Если провести вертикальную линию через центр масс, она должна попадать внутрь опорного многоугольника (площади, ограниченной точками опоры). Иначе робот опрокинется.</div>
+  </div>
+
+  <div class="sub"><h4>7.6 Типичные ошибки при конструировании</h4>
+  <p>Знание типичных ошибок помогает избежать их с первого раза:</p>
+  <table class="info-table">
+    <tr><th>Ошибка</th><th>Последствие</th><th>Как избежать</th></tr>
+    <tr><td>Ось держится только в одной точке</td><td>Ось гнётся, шестерня выходит из зацепления</td><td>Всегда 2 опоры на ось</td></tr>
+    <tr><td>Мотор закреплён на одной балке</td><td>Мотор вырывается при нагрузке</td><td>Крепить к 2–3 балкам</td></tr>
+    <tr><td>Слишком длинные провода</td><td>Провод наматывается на ось</td><td>Закрепить провод скобой</td></tr>
+    <tr><td>Шестерни зацеплены с люфтом</td><td>Вибрация, шум, потеря точности</td><td>Подобрать правильное расстояние</td></tr>
+    <tr><td>Высокий центр масс</td><td>Опрокидывание на поворотах</td><td>Разместить хаб ниже</td></tr>
+  </table>
+  </div>
+
+  <div class="sub"><h4>7.7 Итерационное проектирование</h4>
+  <p>Профессиональные инженеры никогда не создают идеальный продукт с первого раза. Они используют <strong>итерационный подход</strong>: собрать → протестировать → найти проблему → улучшить → повторить. Это называется инженерным циклом проектирования.</p>
+  <div class="scheme">Инженерный цикл:
+  1. ОПРЕДЕЛИТЬ задачу и требования
+  2. СПРОЕКТИРОВАТЬ решение (эскиз)
+  3. СОБРАТЬ прототип
+  4. ПРОТЕСТИРОВАТЬ
+  5. УЛУЧШИТЬ (вернуться к шагу 2)
+  6. ПРЕДСТАВИТЬ финальный результат</div>
+  <div class="callout"><strong>Важно:</strong> Ошибки и неудачи — это не провал, а часть процесса. Каждая неудача даёт ценную информацию о том, что нужно улучшить. Именно так работают инженеры в NASA, Tesla и LEGO.</div>
+  </div>
+
+  <div style="text-align:center;margin-top:20px;">
+    <button class="btn secondary" onclick="show('r6')">← Назад</button>
+    <button class="btn" onclick="show('r8')" style="margin-left:10px">Следующий раздел →</button>
+  </div>
+</section>
+
+<!-- SECTION 8 -->
+<section id="r8" class="section">
+  <h2 class="section-title">Раздел 8: Итоговый проект</h2>
+  <div class="read-bar-wrap"><div class="read-bar" id="rb-r8"></div></div>
+  <div class="sub"><p>Итоговый проект — это возможность применить все знания и навыки, полученные в курсе. Вы самостоятельно выбираете задачу, проектируете конструкцию, пишете программу и защищаете результат перед группой. Это настоящая инженерная работа в миниатюре.</p></div>
+
+  <div class="sub"><h4>8.1 Варианты тем проекта</h4>
+  <table class="info-table">
+    <tr><th>Тема</th><th>Датчики</th><th>Сложность</th></tr>
+    <tr><td>🚑 Робот-спасатель</td><td>Датчик движения</td><td>⭐⭐</td></tr>
+    <tr><td>🌈 Робот-сортировщик</td><td>Датчик цвета</td><td>⭐⭐⭐</td></tr>
+    <tr><td>🎨 Робот-художник</td><td>Без датчиков</td><td>⭐⭐</td></tr>
+    <tr><td>⚽ Робот-футболист</td><td>Датчик движения</td><td>⭐⭐⭐</td></tr>
+    <tr><td>🚪 Автоматические ворота</td><td>Датчик движения</td><td>⭐</td></tr>
+    <tr><td>🌙 Луноход</td><td>Датчик наклона</td><td>⭐⭐</td></tr>
+    <tr><td>🐦 Умная кормушка</td><td>Датчик движения</td><td>⭐⭐</td></tr>
+  </table>
+  </div>
+
+  <div class="sub"><h4>8.2 Этапы работы над проектом</h4>
+  <img src="https://placehold.co/680x160/eef2ff/005a9e?text=%F0%9F%92%A1+%D0%98%D0%B4%D0%B5%D1%8F+%E2%86%92+%F0%9F%93%90+%D0%AD%D1%81%D0%BA%D0%B8%D0%B7+%E2%86%92+%F0%9F%94%A7+%D0%A1%D0%B1%D0%BE%D1%80%D0%BA%D0%B0+%E2%86%92+%F0%9F%96%A5%EF%B8%8F+%D0%9F%D1%80%D0%BE%D0%B3%D1%80%D0%B0%D0%BC%D0%BC%D0%B0+%E2%86%92+%F0%9F%A7%AA+%D0%A2%D0%B5%D1%81%D1%82" alt="Этапы проекта" class="sec-img">
+  <table class="info-table">
+    <tr><th>Этап</th><th>Что делать</th><th>Результат</th></tr>
+    <tr><td>1. Идея</td><td>Выбрать тему, сформулировать цель</td><td>Описание задачи</td></tr>
+    <tr><td>2. Планирование</td><td>Список деталей, эскиз конструкции</td><td>Схема на бумаге</td></tr>
+    <tr><td>3. Сборка шасси</td><td>Собрать основу, проверить ходовую</td><td>Движущаяся платформа</td></tr>
+    <tr><td>4. Электроника</td><td>Подключить мотор, датчики к хабу</td><td>Работающая электроника</td></tr>
+    <tr><td>5. Программирование</td><td>Написать и отладить программу</td><td>Работающая программа</td></tr>
+    <tr><td>6. Тестирование</td><td>Испытания, выявление проблем</td><td>Протокол испытаний</td></tr>
+    <tr><td>7. Доработка</td><td>Устранение проблем, улучшения</td><td>Финальная версия</td></tr>
+    <tr><td>8. Защита</td><td>Презентация, демонстрация, вопросы</td><td>Оценка проекта</td></tr>
+  </table>
+  </div>
+
+  <div class="sub"><h4>8.3 Структура проекта для защиты</h4>
+  <p>Структура защиты проекта:</p>
+  <div class="scheme">1. ВВЕДЕНИЕ (1 мин)
+   - Название проекта и его актуальность
+   - Цель и задачи
+
+2. КОНСТРУКЦИЯ (2 мин)
+   - Схема сборки (фото или рисунок)
+   - Использованные механизмы и датчики
+   - Трудности при сборке и их решение
+
+3. ПРОГРАММА (1 мин)
+   - Описание алгоритма
+   - Ключевые блоки программы
+
+4. ДЕМОНСТРАЦИЯ (2 мин)
+   - Запуск робота
+   - Показ выполнения задачи
+
+5. ВЫВОДЫ (1 мин)
+   - Что получилось / не получилось
+   - Что можно улучшить</div>
+  </div>
+
+  <div class="sub"><h4>8.4 Критерии оценки проекта</h4>
+  <table class="info-table">
+    <tr><th>Критерий</th><th>Максимум баллов</th></tr>
+    <tr><td>Работоспособность робота</td><td>30 баллов</td></tr>
+    <tr><td>Качество конструкции</td><td>20 баллов</td></tr>
+    <tr><td>Сложность программы</td><td>20 баллов</td></tr>
+    <tr><td>Качество презентации</td><td>15 баллов</td></tr>
+    <tr><td>Ответы на вопросы</td><td>15 баллов</td></tr>
+    <tr><td><strong>Итого</strong></td><td><strong>100 баллов</strong></td></tr>
+  </table>
+  </div>
+
+  <div class="sub"><h4>8.5 Советы для успешной защиты</h4>
+  <div class="callout">
+    <strong>💡 Топ-5 советов:</strong><br>
+    1. Заряжайте батарейки накануне — разряженные батарейки могут подвести в самый ответственный момент.<br>
+    2. Проведите репетицию — прогоните презентацию дома перед зеркалом или родителями.<br>
+    3. Подготовьте запасные батарейки — на случай непредвиденных ситуаций.<br>
+    4. Расскажите о трудностях — это показывает, что вы думали и решали проблемы, а не просто собрали по инструкции.<br>
+    5. Снимите видео работы робота — если что-то пойдёт не так на защите, видео спасёт ситуацию.
+  </div>
+  </div>
+
+  <div class="sub"><h4>8.6 Как оформить документацию проекта</h4>
+  <p>Хорошая документация — признак профессионального подхода. Она помогает другим понять ваш проект и позволяет вам самим вернуться к нему через время. Минимальный набор документов:</p>
+  <table class="info-table">
+    <tr><th>Документ</th><th>Содержание</th><th>Формат</th></tr>
+    <tr><td>Техническое задание</td><td>Что должен делать робот, какие требования</td><td>1 страница текста</td></tr>
+    <tr><td>Схема конструкции</td><td>Рисунок или фото с подписями деталей</td><td>Рисунок / фото</td></tr>
+    <tr><td>Блок-схема алгоритма</td><td>Логика программы в виде схемы</td><td>Схема с блоками</td></tr>
+    <tr><td>Протокол испытаний</td><td>Что тестировали, результаты, проблемы</td><td>Таблица</td></tr>
+    <tr><td>Выводы</td><td>Что получилось, что улучшить</td><td>5–10 предложений</td></tr>
+  </table>
+  </div>
+
+  <div class="sub"><h4>8.7 Идеи для улучшения проекта</h4>
+  <p>После базовой реализации можно усложнить проект, добавив новые функции. Вот идеи для каждого уровня сложности:</p>
+  <table class="info-table">
+    <tr><th>Уровень</th><th>Улучшение</th><th>Что потребуется</th></tr>
+    <tr><td>⭐ Начальный</td><td>Добавить звуковые сигналы к событиям</td><td>Блок «Звук»</td></tr>
+    <tr><td>⭐⭐ Средний</td><td>Добавить второй датчик для новых функций</td><td>Датчик цвета или наклона</td></tr>
+    <tr><td>⭐⭐⭐ Продвинутый</td><td>Управление с планшета через датчик наклона</td><td>Датчик наклона + параллельный алгоритм</td></tr>
+    <tr><td>⭐⭐⭐⭐ Эксперт</td><td>Автономная навигация по цветным меткам</td><td>Датчик цвета + сложный алгоритм</td></tr>
+  </table>
+  <div class="callout"><strong>Главный принцип:</strong> Хороший проект — это не тот, который сделан идеально с первого раза, а тот, который постоянно улучшается. Каждая версия лучше предыдущей — это и есть настоящая инженерия.</div>
+  </div>
+
+  <div style="text-align:center;margin-top:20px;">
+    <button class="btn secondary" onclick="show('r7')">← Назад</button>
+    <button class="btn" onclick="show('p1')" style="margin-left:10px">🛠️ Перейти к практикуму →</button>
+  </div>
+</section>
+
+<!-- PRACTICUM TASKS -->
+<section id="p1" class="section">
+  <div class="prac-card">
+    <h2>💃 Задание 1: Танцующий робот</h2>
+    <div class="goal">🎯 <strong>Цель:</strong> Собрать робота с мотором и запрограммировать танцевальные движения с использованием цикла.</div>
+    <div class="prac-steps">
+      <div class="prac-step"><p>Соберите базовое шасси: две балки 7M, соедините их поперечной балкой 3M. Прикрепите мотор к центру конструкции.</p></div>
+      <div class="prac-step"><p>Подключите мотор к порту 1 СмартХаба. Убедитесь, что провод не мешает движению.</p></div>
+      <div class="prac-step"><p>Откройте среду программирования. Создайте цикл «Повторить 5 раз».</p></div>
+      <div class="prac-step"><p>Внутри цикла: блок «Мотор вперёд, мощность 75%» → «Ждать 2 сек» → «Мотор назад, мощность 75%» → «Ждать 1 сек».</p></div>
+      <div class="prac-step"><p>Запустите программу и наблюдайте за движениями. Попробуйте изменить мощность и время — как изменится «танец»?</p></div>
+    </div>
+    <button class="btn secondary" onclick="toggleHint('h1')">💡 Показать подсказку</button>
+    <div class="hint-box" id="h1"><strong>Подсказка:</strong> Если робот движется неравномерно — проверьте заряд батарей. Для более плавного танца попробуйте мощность 50–60%. Добавьте блок «Звук» внутрь цикла для эффекта!</div>
+  </div>
+  <div style="text-align:center"><button class="btn" onclick="markDone('p1');show('p2')">Задание выполнено ✓</button></div>
+</section>
+
+<section id="p2" class="section">
+  <div class="prac-card">
+    <h2>🚜 Задание 2: Робот-тягач</h2>
+    <div class="goal">🎯 <strong>Цель:</strong> Собрать транспортное средство с понижающей передачей, способное буксировать груз до 300 г.</div>
+    <div class="prac-steps">
+      <div class="prac-step"><p>Соберите шасси с четырьмя колёсами. Задняя ось — ведущая, передняя — свободная.</p></div>
+      <div class="prac-step"><p>Установите червячную передачу: червяк на вал мотора, 24-зубая шестерня на ведущую ось. Передаточное число i = 24.</p></div>
+      <div class="prac-step"><p>Прикрепите мотор к раме. Убедитесь, что червяк и шестерня зацеплены без люфта.</p></div>
+      <div class="prac-step"><p>Напишите программу: мотор вперёд 100% мощности, 5 секунд. Прикрепите груз (книга, пенал) и запустите.</p></div>
+      <div class="prac-step"><p>Измерьте максимальный груз, который тянет робот. Запишите результат.</p></div>
+    </div>
+    <button class="btn secondary" onclick="toggleHint('h2')">💡 Показать подсказку</button>
+    <div class="hint-box" id="h2"><strong>Подсказка:</strong> Червячная передача даёт максимальный момент и самоторможение — груз не откатится назад. Если колёса буксуют — добавьте резиновые накладки или увеличьте площадь контакта.</div>
+  </div>
+  <div style="text-align:center"><button class="btn" onclick="markDone('p2');show('p3')">Задание выполнено ✓</button></div>
+</section>
+
+<section id="p3" class="section">
+  <div class="prac-card">
+    <h2>🛑 Задание 3: Избегание препятствий</h2>
+    <div class="goal">🎯 <strong>Цель:</strong> Запрограммировать робота на автономное объезжание препятствий с помощью датчика движения.</div>
+    <div class="prac-steps">
+      <div class="prac-step"><p>Соберите двухколёсного робота с двумя моторами (порты 1 и 2). Датчик движения установите спереди.</p></div>
+      <div class="prac-step"><p>Создайте бесконечный цикл «Навсегда».</p></div>
+      <div class="prac-step"><p>Внутри цикла добавьте блок «Если расстояние &lt; 5 см».</p></div>
+      <div class="prac-step"><p>Ветка «Да»: оба мотора стоп → ждать 0.5 сек → оба мотора назад 1 сек → левый мотор вперёд 1 сек (поворот).</p></div>
+      <div class="prac-step"><p>Ветка «Нет»: оба мотора вперёд 75%. Протестируйте на столе с препятствиями.</p></div>
+    </div>
+    <button class="btn secondary" onclick="toggleHint('h3')">💡 Показать подсказку</button>
+    <div class="hint-box" id="h3"><strong>Подсказка:</strong> Если робот не замечает препятствие — проверьте, что датчик смотрит вперёд и не заслонён деталями. Попробуйте порог 7 см для более раннего реагирования.</div>
+  </div>
+  <div style="text-align:center"><button class="btn" onclick="markDone('p3');show('p4')">Задание выполнено ✓</button></div>
+</section>
+
+<section id="p4" class="section">
+  <div class="prac-card">
+    <h2>⚫ Задание 4: Следование по линии</h2>
+    <div class="goal">🎯 <strong>Цель:</strong> Запрограммировать движение робота вдоль чёрной линии на белом фоне с помощью датчика цвета.</div>
+    <div class="prac-steps">
+      <div class="prac-step"><p>Подключите датчик цвета к порту 1. Установите его снизу робота, на высоте 5–8 мм от поверхности.</p></div>
+      <div class="prac-step"><p>Нарисуйте трассу: чёрная линия шириной 2–3 см на белом листе А3.</p></div>
+      <div class="prac-step"><p>Создайте цикл «Навсегда». Внутри: «Если цвет = чёрный → левый мотор назад, правый вперёд (поворот влево)».</p></div>
+      <div class="prac-step"><p>Ветка «Иначе»: левый мотор вперёд, правый назад (поворот вправо).</p></div>
+      <div class="prac-step"><p>Запустите и откалибруйте мощность моторов (30–50%) для плавного движения по линии.</p></div>
+    </div>
+    <button class="btn secondary" onclick="toggleHint('h4')">💡 Показать подсказку</button>
+    <div class="hint-box" id="h4"><strong>Подсказка:</strong> Датчик должен находиться на краю линии, а не по центру — тогда алгоритм работает корректно. Слишком высокая мощность вызывает «рыскание» — снизьте до 40%.</div>
+  </div>
+  <div style="text-align:center"><button class="btn" onclick="markDone('p4');show('p5')">Задание выполнено ✓</button></div>
+</section>
+
+<section id="p5" class="section">
+  <div class="prac-card">
+    <h2>🌙 Задание 5: Робот-луноход</h2>
+    <div class="goal">🎯 <strong>Цель:</strong> Собрать гусеничный робот и управлять им с помощью датчика наклона (жестами).</div>
+    <div class="prac-steps">
+      <div class="prac-step"><p>Соберите гусеничное шасси: два мотора на разные гусеницы (порты 1 и 2).</p></div>
+      <div class="prac-step"><p>Подключите датчик наклона к свободному порту.</p></div>
+      <div class="prac-step"><p>Создайте цикл «Навсегда». Добавьте условия: наклон = up → оба мотора вперёд.</p></div>
+      <div class="prac-step"><p>Наклон = down → оба мотора назад. Наклон = left → левый стоп, правый вперёд. Наклон = right → правый стоп, левый вперёд.</p></div>
+      <div class="prac-step"><p>Наклон = no_tilt → оба мотора стоп. Shake → звуковой сигнал. Протестируйте управление!</p></div>
+    </div>
+    <button class="btn secondary" onclick="toggleHint('h5')">💡 Показать подсказку</button>
+    <div class="hint-box" id="h5"><strong>Подсказка:</strong> Держите датчик наклона в руке как пульт. Для плавного управления используйте мощность 60–70%. Гусеничный робот хорошо преодолевает неровности — попробуйте трассу с препятствиями!</div>
+  </div>
+  <div style="text-align:center"><button class="btn" onclick="markDone('p5');show('p6')">Задание выполнено ✓</button></div>
+</section>
+
+<section id="p6" class="section">
+  <div class="prac-card">
+    <h2>🐦 Задание 6: Умная кормушка</h2>
+    <div class="goal">🎯 <strong>Цель:</strong> Создать автоматический механизм, высыпающий корм при приближении объекта к датчику.</div>
+    <div class="prac-steps">
+      <div class="prac-step"><p>Соберите бункер из балок LEGO с заслонкой на оси мотора. Мотор поворачивает заслонку, открывая отверстие.</p></div>
+      <div class="prac-step"><p>Установите датчик движения на расстоянии 5–7 см от предполагаемого места кормления.</p></div>
+      <div class="prac-step"><p>Создайте цикл «Навсегда». Условие: если расстояние &lt; 6 см → мотор вперёд 50% на 1.5 сек → мотор назад 50% на 1.5 сек (закрыть заслонку).</p></div>
+      <div class="prac-step"><p>Добавьте звуковой сигнал при срабатывании — «птичий» звук из библиотеки.</p></div>
+      <div class="prac-step"><p>Протестируйте: поднесите руку к датчику — кормушка должна открыться и закрыться.</p></div>
+    </div>
+    <button class="btn secondary" onclick="toggleHint('h6')">💡 Показать подсказку</button>
+    <div class="hint-box" id="h6"><strong>Подсказка:</strong> Добавьте задержку 3–5 секунд после срабатывания, чтобы кормушка не открывалась повторно сразу. Используйте блок «Ждать» после закрытия заслонки.</div>
+  </div>
+  <div style="text-align:center"><button class="btn" onclick="markDone('p6');show('p7')">Задание выполнено ✓</button></div>
+</section>
+
+<section id="p7" class="section">
+  <div class="prac-card">
+    <h2>🎨 Задание 7: Робот-художник</h2>
+    <div class="goal">🎯 <strong>Цель:</strong> Прикрепить маркер к роботу и нарисовать квадрат и треугольник.</div>
+    <div class="prac-steps">
+      <div class="prac-step"><p>Соберите двухколёсного робота. Прикрепите маркер вертикально по центру — он должен касаться бумаги.</p></div>
+      <div class="prac-step"><p>Для квадрата: цикл 4 раза → мотор вперёд 2 сек → левый мотор вперёд + правый назад 0.7 сек (поворот 90°).</p></div>
+      <div class="prac-step"><p>Откалибруйте время поворота: запустите только поворот и измерьте угол. Подберите время для точных 90°.</p></div>
+      <div class="prac-step"><p>Для треугольника: цикл 3 раза → вперёд 2 сек → поворот 120° (увеличьте время поворота).</p></div>
+      <div class="prac-step"><p>Положите лист А3 на ровную поверхность. Запустите программу и оцените результат!</p></div>
+    </div>
+    <button class="btn secondary" onclick="toggleHint('h7')">💡 Показать подсказку</button>
+    <div class="hint-box" id="h7"><strong>Подсказка:</strong> Точность рисунка зависит от ровности поверхности и одинакового давления колёс. Если фигура «уплывает» — проверьте, одинаково ли накачаны колёса и нет ли люфта в осях.</div>
+  </div>
+  <div style="text-align:center"><button class="btn" onclick="markDone('p7');show('p8')">Задание выполнено ✓</button></div>
+</section>
+
+<section id="p8" class="section">
+  <div class="prac-card">
+    <h2>📦 Задание 8: Конвейер</h2>
+    <div class="goal">🎯 <strong>Цель:</strong> Собрать конвейерную ленту с ременной передачей и автоматической остановкой при обнаружении объекта.</div>
+    <div class="prac-steps">
+      <div class="prac-step"><p>Соберите раму конвейера: два параллельных ряда балок длиной 15M. Установите два шкива на концах.</p></div>
+      <div class="prac-step"><p>Наденьте резиновый ремень на шкивы. Подключите мотор к ведущему шкиву через ременную передачу.</p></div>
+      <div class="prac-step"><p>Установите датчик движения в конце конвейера, направив его поперёк ленты.</p></div>
+      <div class="prac-step"><p>Программа: мотор вперёд 60%. Цикл «Навсегда»: если расстояние &lt; 5 см → мотор стоп → звуковой сигнал → ждать 2 сек → мотор вперёд.</p></div>
+      <div class="prac-step"><p>Положите небольшой предмет на ленту. Конвейер должен остановиться, когда предмет достигнет датчика.</p></div>
+    </div>
+    <button class="btn secondary" onclick="toggleHint('h8')">💡 Показать подсказку</button>
+    <div class="hint-box" id="h8"><strong>Подсказка:</strong> Ремень не должен быть слишком натянут — это перегружает мотор. Если ремень соскальзывает — слегка увеличьте расстояние между шкивами. Мощность 50–70% оптимальна для плавного хода.</div>
+  </div>
+  <div style="text-align:center"><button class="btn" onclick="markDone('p8');show('t1')">🎉 Все задания выполнены! Перейти к тестам →</button></div>
+</section>
+
+<!-- TESTS -->
+<section id="t1" class="section">
+  <h2 class="section-title">Тест 1: Основы робототехники</h2>
+  <div class="quiz-wrap" id="qw1">
+    <div class="quiz-q">
+      <p>1. Что такое СмартХаб в LEGO WeDo 2.0?</p>
+      <div class="options">
+        <div class="opt"><input type="radio" name="t1q1" value="a" id="t1q1a"><label for="t1q1a">Батарейный отсек</label></div>
+        <div class="opt"><input type="radio" name="t1q1" value="b" id="t1q1b"><label for="t1q1b">Программируемый контроллер</label></div>
+        <div class="opt"><input type="radio" name="t1q1" value="c" id="t1q1c"><label for="t1q1c">Датчик движения</label></div>
+      </div>
+    </div>
+    <div class="quiz-q">
+      <p>2. Сколько портов для подключения имеет СмартХаб?</p>
+      <div class="options">
+        <div class="opt"><input type="radio" name="t1q2" value="a" id="t1q2a"><label for="t1q2a">1</label></div>
+        <div class="opt"><input type="radio" name="t1q2" value="b" id="t1q2b"><label for="t1q2b">2</label></div>
+        <div class="opt"><input type="radio" name="t1q2" value="c" id="t1q2c"><label for="t1q2c">3</label></div>
+      </div>
+    </div>
+    <div class="quiz-q">
+      <p>3. Какой датчик измеряет расстояние до объектов?</p>
+      <div class="options">
+        <div class="opt"><input type="radio" name="t1q3" value="a" id="t1q3a"><label for="t1q3a">Датчик наклона</label></div>
+        <div class="opt"><input type="radio" name="t1q3" value="b" id="t1q3b"><label for="t1q3b">Датчик движения</label></div>
+        <div class="opt"><input type="radio" name="t1q3" value="c" id="t1q3c"><label for="t1q3c">Датчик цвета</label></div>
+      </div>
+    </div>
+    <div class="quiz-q">
+      <p>4. Сколько положений распознаёт датчик наклона?</p>
+      <div class="options">
+        <div class="opt"><input type="radio" name="t1q4" value="a" id="t1q4a"><label for="t1q4a">4</label></div>
+        <div class="opt"><input type="radio" name="t1q4" value="b" id="t1q4b"><label for="t1q4b">6</label></div>
+        <div class="opt"><input type="radio" name="t1q4" value="c" id="t1q4c"><label for="t1q4c">8</label></div>
+      </div>
+    </div>
+    <div class="quiz-q">
+      <p>5. Какой блок создаёт бесконечное повторение?</p>
+      <div class="options">
+        <div class="opt"><input type="radio" name="t1q5" value="a" id="t1q5a"><label for="t1q5a">Если</label></div>
+        <div class="opt"><input type="radio" name="t1q5" value="b" id="t1q5b"><label for="t1q5b">Навсегда</label></div>
+        <div class="opt"><input type="radio" name="t1q5" value="c" id="t1q5c"><label for="t1q5c">Ждать</label></div>
+      </div>
+    </div>
+    <div style="text-align:center;margin-top:16px">
+      <button class="btn" onclick="checkQuiz('qw1',{t1q1:'b',t1q2:'b',t1q3:'b',t1q4:'b',t1q5:'b'})">Проверить ответы</button>
+    </div>
+    <div class="quiz-result" id="qw1-result"></div>
+  </div>
+  <div style="text-align:center;margin-top:16px;display:flex;justify-content:center;gap:10px;">
+    <button class="btn secondary" disabled style="opacity:.35;cursor:default;">← Назад</button>
+    <button class="btn" onclick="show('t2')">Тест 2 →</button>
+  </div>
+</section>
+
+<section id="t2" class="section">
+  <h2 class="section-title">Тест 2: Механика и передачи</h2>
+  <div class="quiz-wrap" id="qw2">
+    <div class="quiz-q">
+      <p>1. Какая передача обладает свойством самоторможения?</p>
+      <div class="options">
+        <div class="opt"><input type="radio" name="t2q1" value="a" id="t2q1a"><label for="t2q1a">Цилиндрическая</label></div>
+        <div class="opt"><input type="radio" name="t2q1" value="b" id="t2q1b"><label for="t2q1b">Червячная</label></div>
+        <div class="opt"><input type="radio" name="t2q1" value="c" id="t2q1c"><label for="t2q1c">Ременная</label></div>
+      </div>
+    </div>
+    <div class="quiz-q">
+      <p>2. Понижающая передача (i &gt; 1) ...</p>
+      <div class="options">
+        <div class="opt"><input type="radio" name="t2q2" value="a" id="t2q2a"><label for="t2q2a">Увеличивает скорость</label></div>
+        <div class="opt"><input type="radio" name="t2q2" value="b" id="t2q2b"><label for="t2q2b">Увеличивает крутящий момент</label></div>
+        <div class="opt"><input type="radio" name="t2q2" value="c" id="t2q2c"><label for="t2q2c">Не меняет параметры</label></div>
+      </div>
+    </div>
+    <div class="quiz-q">
+      <p>3. Для чего используется ременная передача?</p>
+      <div class="options">
+        <div class="opt"><input type="radio" name="t2q3" value="a" id="t2q3a"><label for="t2q3a">Для точного позиционирования</label></div>
+        <div class="opt"><input type="radio" name="t2q3" value="b" id="t2q3b"><label for="t2q3b">Для передачи вращения на расстояние</label></div>
+        <div class="opt"><input type="radio" name="t2q3" value="c" id="t2q3c"><label for="t2q3c">Для увеличения скорости</label></div>
+      </div>
+    </div>
+    <div class="quiz-q">
+      <p>4. Формула передаточного числа i = ?</p>
+      <div class="options">
+        <div class="opt"><input type="radio" name="t2q4" value="a" id="t2q4a"><label for="t2q4a">Z₁ / Z₂</label></div>
+        <div class="opt"><input type="radio" name="t2q4" value="b" id="t2q4b"><label for="t2q4b">Z₂ / Z₁</label></div>
+        <div class="opt"><input type="radio" name="t2q4" value="c" id="t2q4c"><label for="t2q4c">Z₁ + Z₂</label></div>
+      </div>
+    </div>
+    <div class="quiz-q">
+      <p>5. Какая передача лучше всего подходит для лебёдки?</p>
+      <div class="options">
+        <div class="opt"><input type="radio" name="t2q5" value="a" id="t2q5a"><label for="t2q5a">Ременная</label></div>
+        <div class="opt"><input type="radio" name="t2q5" value="b" id="t2q5b"><label for="t2q5b">Червячная</label></div>
+        <div class="opt"><input type="radio" name="t2q5" value="c" id="t2q5c"><label for="t2q5c">Повышающая</label></div>
+      </div>
+    </div>
+    <div style="text-align:center;margin-top:16px">
+      <button class="btn" onclick="checkQuiz('qw2',{t2q1:'b',t2q2:'b',t2q3:'b',t2q4:'b',t2q5:'b'})">Проверить ответы</button>
+    </div>
+    <div class="quiz-result" id="qw2-result"></div>
+  </div>
+  <div style="text-align:center;margin-top:16px;display:flex;justify-content:center;gap:10px;">
+    <button class="btn secondary" onclick="show('t1')">← Тест 1</button>
+    <button class="btn" onclick="show('t3')">Тест 3 →</button>
+  </div>
+</section>
+
+<section id="t3" class="section">
+  <h2 class="section-title">Тест 3: Датчики WeDo 2.0</h2>
+  <div class="quiz-wrap" id="qw3">
+    <div class="quiz-q">
+      <p>1. Максимальная дальность датчика движения?</p>
+      <div class="options">
+        <div class="opt"><input type="radio" name="t3q1" value="a" id="t3q1a"><label for="t3q1a">5 см</label></div>
+        <div class="opt"><input type="radio" name="t3q1" value="b" id="t3q1b"><label for="t3q1b">10 см</label></div>
+        <div class="opt"><input type="radio" name="t3q1" value="c" id="t3q1c"><label for="t3q1c">15 см</label></div>
+      </div>
+    </div>
+    <div class="quiz-q">
+      <p>2. Что возвращает датчик наклона при тряске?</p>
+      <div class="options">
+        <div class="opt"><input type="radio" name="t3q2" value="a" id="t3q2a"><label for="t3q2a">up</label></div>
+        <div class="opt"><input type="radio" name="t3q2" value="b" id="t3q2b"><label for="t3q2b">shake</label></div>
+        <div class="opt"><input type="radio" name="t3q2" value="c" id="t3q2c"><label for="t3q2c">no_tilt</label></div>
+      </div>
+    </div>
+    <div class="quiz-q">
+      <p>3. Для чего нужна калибровка датчика движения?</p>
+      <div class="options">
+        <div class="opt"><input type="radio" name="t3q3" value="a" id="t3q3a"><label for="t3q3a">Для увеличения дальности</label></div>
+        <div class="opt"><input type="radio" name="t3q3" value="b" id="t3q3b"><label for="t3q3b">Для повышения точности измерений</label></div>
+        <div class="opt"><input type="radio" name="t3q3" value="c" id="t3q3c"><label for="t3q3c">Для изменения цвета индикатора</label></div>
+      </div>
+    </div>
+    <div class="quiz-q">
+      <p>4. Что такое MEMS-акселерометр?</p>
+      <div class="options">
+        <div class="opt"><input type="radio" name="t3q4" value="a" id="t3q4a"><label for="t3q4a">Тип мотора</label></div>
+        <div class="opt"><input type="radio" name="t3q4" value="b" id="t3q4b"><label for="t3q4b">Микроэлектромеханический датчик ускорения</label></div>
+        <div class="opt"><input type="radio" name="t3q4" value="c" id="t3q4c"><label for="t3q4c">Программа для робота</label></div>
+      </div>
+    </div>
+    <div class="quiz-q">
+      <p>5. Частота опроса датчика движения WeDo 2.0?</p>
+      <div class="options">
+        <div class="opt"><input type="radio" name="t3q5" value="a" id="t3q5a"><label for="t3q5a">10 Гц</label></div>
+        <div class="opt"><input type="radio" name="t3q5" value="b" id="t3q5b"><label for="t3q5b">50 Гц</label></div>
+        <div class="opt"><input type="radio" name="t3q5" value="c" id="t3q5c"><label for="t3q5c">100 Гц</label></div>
+      </div>
+    </div>
+    <div style="text-align:center;margin-top:16px">
+      <button class="btn" onclick="checkQuiz('qw3',{t3q1:'b',t3q2:'b',t3q3:'b',t3q4:'b',t3q5:'b'})">Проверить ответы</button>
+    </div>
+    <div class="quiz-result" id="qw3-result"></div>
+  </div>
+  <div style="text-align:center;margin-top:16px;display:flex;justify-content:center;gap:10px;">
+    <button class="btn secondary" onclick="show('t2')">← Тест 2</button>
+    <button class="btn" onclick="show('t4')">Тест 4 →</button>
+  </div>
+</section>
+
+<section id="t4" class="section">
+  <h2 class="section-title">Тест 4: Программирование</h2>
+  <div class="quiz-wrap" id="qw4">
+    <div class="quiz-q">
+      <p>1. Какой блок используется для ветвления?</p>
+      <div class="options">
+        <div class="opt"><input type="radio" name="t4q1" value="a" id="t4q1a"><label for="t4q1a">Цикл</label></div>
+        <div class="opt"><input type="radio" name="t4q1" value="b" id="t4q1b"><label for="t4q1b">Если</label></div>
+        <div class="opt"><input type="radio" name="t4q1" value="c" id="t4q1c"><label for="t4q1c">Ждать</label></div>
+      </div>
+    </div>
+    <div class="quiz-q">
+      <p>2. Что делает блок «Ждать 2 секунды»?</p>
+      <div class="options">
+        <div class="opt"><input type="radio" name="t4q2" value="a" id="t4q2a"><label for="t4q2a">Повторяет действия 2 раза</label></div>
+        <div class="opt"><input type="radio" name="t4q2" value="b" id="t4q2b"><label for="t4q2b">Останавливает выполнение на 2 секунды</label></div>
+        <div class="opt"><input type="radio" name="t4q2" value="c" id="t4q2c"><label for="t4q2c">Включает мотор на 2 секунды</label></div>
+      </div>
+    </div>
+    <div class="quiz-q">
+      <p>3. Какой блок повторяет действия несколько раз?</p>
+      <div class="options">
+        <div class="opt"><input type="radio" name="t4q3" value="a" id="t4q3a"><label for="t4q3a">Цикл</label></div>
+        <div class="opt"><input type="radio" name="t4q3" value="b" id="t4q3b"><label for="t4q3b">Если</label></div>
+        <div class="opt"><input type="radio" name="t4q3" value="c" id="t4q3c"><label for="t4q3c">Звук</label></div>
+      </div>
+    </div>
+    <div class="quiz-q">
+      <p>4. Как запустить программу в WeDo 2.0?</p>
+      <div class="options">
+        <div class="opt"><input type="radio" name="t4q4" value="a" id="t4q4a"><label for="t4q4a">Нажать зелёный флаг</label></div>
+        <div class="opt"><input type="radio" name="t4q4" value="b" id="t4q4b"><label for="t4q4b">Нажать красный стоп</label></div>
+        <div class="opt"><input type="radio" name="t4q4" value="c" id="t4q4c"><label for="t4q4c">Нажать блок «Ждать»</label></div>
+      </div>
+    </div>
+    <div class="quiz-q">
+      <p>5. Диапазон мощности мотора в программе?</p>
+      <div class="options">
+        <div class="opt"><input type="radio" name="t4q5" value="a" id="t4q5a"><label for="t4q5a">1–10</label></div>
+        <div class="opt"><input type="radio" name="t4q5" value="b" id="t4q5b"><label for="t4q5b">0–100</label></div>
+        <div class="opt"><input type="radio" name="t4q5" value="c" id="t4q5c"><label for="t4q5c">0–255</label></div>
+      </div>
+    </div>
+    <div style="text-align:center;margin-top:16px">
+      <button class="btn" onclick="checkQuiz('qw4',{t4q1:'b',t4q2:'b',t4q3:'a',t4q4:'a',t4q5:'b'})">Проверить ответы</button>
+    </div>
+    <div class="quiz-result" id="qw4-result"></div>
+  </div>
+  <div style="text-align:center;margin-top:16px;display:flex;justify-content:center;gap:10px;">
+    <button class="btn secondary" onclick="show('t3')">← Тест 3</button>
+    <button class="btn" onclick="show('t5')">Тест 5 →</button>
+  </div>
+</section>
+
+<section id="t5" class="section">
+  <h2 class="section-title">Тест 5: Итоговый</h2>
+  <div class="quiz-wrap" id="qw5">
+    <div class="quiz-q">
+      <p>1. Для увеличения силы тяги используют ...</p>
+      <div class="options">
+        <div class="opt"><input type="radio" name="t5q1" value="a" id="t5q1a"><label for="t5q1a">Повышающую передачу</label></div>
+        <div class="opt"><input type="radio" name="t5q1" value="b" id="t5q1b"><label for="t5q1b">Понижающую передачу</label></div>
+        <div class="opt"><input type="radio" name="t5q1" value="c" id="t5q1c"><label for="t5q1c">Ременную передачу</label></div>
+      </div>
+    </div>
+    <div class="quiz-q">
+      <p>2. Датчик наклона при наклоне вверх возвращает ...</p>
+      <div class="options">
+        <div class="opt"><input type="radio" name="t5q2" value="a" id="t5q2a"><label for="t5q2a">down</label></div>
+        <div class="opt"><input type="radio" name="t5q2" value="b" id="t5q2b"><label for="t5q2b">up</label></div>
+        <div class="opt"><input type="radio" name="t5q2" value="c" id="t5q2c"><label for="t5q2c">left</label></div>
+      </div>
+    </div>
+    <div class="quiz-q">
+      <p>3. Что такое алгоритм в робототехнике?</p>
+      <div class="options">
+        <div class="opt"><input type="radio" name="t5q3" value="a" id="t5q3a"><label for="t5q3a">Деталь робота</label></div>
+        <div class="opt"><input type="radio" name="t5q3" value="b" id="t5q3b"><label for="t5q3b">Последовательность команд для робота</label></div>
+        <div class="opt"><input type="radio" name="t5q3" value="c" id="t5q3c"><label for="t5q3c">Тип датчика</label></div>
+      </div>
+    </div>
+    <div class="quiz-q">
+      <p>4. Уникальное свойство червячной передачи?</p>
+      <div class="options">
+        <div class="opt"><input type="radio" name="t5q4" value="a" id="t5q4a"><label for="t5q4a">Высокий КПД</label></div>
+        <div class="opt"><input type="radio" name="t5q4" value="b" id="t5q4b"><label for="t5q4b">Самоторможение</label></div>
+        <div class="opt"><input type="radio" name="t5q4" value="c" id="t5q4c"><label for="t5q4c">Бесшумность</label></div>
+      </div>
+    </div>
+    <div class="quiz-q">
+      <p>5. Как подключить СмартХаб к компьютеру?</p>
+      <div class="options">
+        <div class="opt"><input type="radio" name="t5q5" value="a" id="t5q5a"><label for="t5q5a">Через USB-кабель</label></div>
+        <div class="opt"><input type="radio" name="t5q5" value="b" id="t5q5b"><label for="t5q5b">Через Bluetooth</label></div>
+        <div class="opt"><input type="radio" name="t5q5" value="c" id="t5q5c"><label for="t5q5c">Через Wi-Fi</label></div>
+      </div>
+    </div>
+    <div style="text-align:center;margin-top:16px">
+      <button class="btn" onclick="checkQuiz('qw5',{t5q1:'b',t5q2:'b',t5q3:'b',t5q4:'b',t5q5:'b'})">Проверить ответы</button>
+    </div>
+    <div class="quiz-result" id="qw5-result"></div>
+  </div>
+  <div style="text-align:center;margin-top:16px;display:flex;justify-content:center;gap:10px;">
+    <button class="btn secondary" onclick="show('t4')">← Тест 4</button>
+    <button class="btn" onclick="show('t6')">Тест 6 →</button>
+  </div>
+</section>
+
+<!-- TEST 6 -->
+<section id="t6" class="section">
+  <h2 class="section-title">Тест 6: Конструирование</h2>
+  <div class="quiz-wrap" id="qw6">
+    <div class="quiz-q">
+      <p>1. Какая геометрическая фигура является самой устойчивой в конструкции?</p>
+      <div class="options">
+        <div class="opt"><input type="radio" name="t6q1" value="a" id="t6q1a"><label for="t6q1a">Квадрат</label></div>
+        <div class="opt"><input type="radio" name="t6q1" value="b" id="t6q1b"><label for="t6q1b">Треугольник</label></div>
+        <div class="opt"><input type="radio" name="t6q1" value="c" id="t6q1c"><label for="t6q1c">Круг</label></div>
+      </div>
+    </div>
+    <div class="quiz-q">
+      <p>2. Что такое люфт в механической конструкции?</p>
+      <div class="options">
+        <div class="opt"><input type="radio" name="t6q2" value="a" id="t6q2a"><label for="t6q2a">Тип шестерни</label></div>
+        <div class="opt"><input type="radio" name="t6q2" value="b" id="t6q2b"><label for="t6q2b">Нежелательный зазор в соединениях</label></div>
+        <div class="opt"><input type="radio" name="t6q2" value="c" id="t6q2c"><label for="t6q2c">Способ крепления мотора</label></div>
+      </div>
+    </div>
+    <div class="quiz-q">
+      <p>3. Где должен находиться центр масс для устойчивого робота?</p>
+      <div class="options">
+        <div class="opt"><input type="radio" name="t6q3" value="a" id="t6q3a"><label for="t6q3a">Как можно выше</label></div>
+        <div class="opt"><input type="radio" name="t6q3" value="b" id="t6q3b"><label for="t6q3b">Низко и по центру опорной площади</label></div>
+        <div class="opt"><input type="radio" name="t6q3" value="c" id="t6q3c"><label for="t6q3c">Сзади конструкции</label></div>
+      </div>
+    </div>
+    <div class="quiz-q">
+      <p>4. Для чего используются втулки на осях?</p>
+      <div class="options">
+        <div class="opt"><input type="radio" name="t6q4" value="a" id="t6q4a"><label for="t6q4a">Для украшения</label></div>
+        <div class="opt"><input type="radio" name="t6q4" value="b" id="t6q4b"><label for="t6q4b">Для фиксации осей и устранения люфта</label></div>
+        <div class="opt"><input type="radio" name="t6q4" value="c" id="t6q4c"><label for="t6q4c">Для увеличения скорости</label></div>
+      </div>
+    </div>
+    <div class="quiz-q">
+      <p>5. Как правильно проверить конструкцию перед запуском?</p>
+      <div class="options">
+        <div class="opt"><input type="radio" name="t6q5" value="a" id="t6q5a"><label for="t6q5a">Сразу запустить на полной мощности</label></div>
+        <div class="opt"><input type="radio" name="t6q5" value="b" id="t6q5b"><label for="t6q5b">Прокрутить оси вручную и проверить все соединения</label></div>
+        <div class="opt"><input type="radio" name="t6q5" value="c" id="t6q5c"><label for="t6q5c">Проверить только цвет деталей</label></div>
+      </div>
+    </div>
+    <div style="text-align:center;margin-top:16px">
+      <button class="btn" onclick="checkQuiz('qw6',{t6q1:'b',t6q2:'b',t6q3:'b',t6q4:'b',t6q5:'b'})">Проверить ответы</button>
+    </div>
+    <div class="quiz-result" id="qw6-result"></div>
+  </div>
+  <div style="text-align:center;margin-top:16px;display:flex;justify-content:center;gap:10px;">
+    <button class="btn secondary" onclick="show('t5')">← Тест 5</button>
+    <button class="btn" onclick="show('t7')">Тест 7 →</button>
+  </div>
+</section>
+
+<!-- TEST 7 -->
+<section id="t7" class="section">
+  <h2 class="section-title">Тест 7: Алгоритмы и циклы</h2>
+  <div class="quiz-wrap" id="qw7">
+    <div class="quiz-q">
+      <p>1. Какой тип алгоритма выполняет команды строго по порядку?</p>
+      <div class="options">
+        <div class="opt"><input type="radio" name="t7q1" value="a" id="t7q1a"><label for="t7q1a">Разветвляющийся</label></div>
+        <div class="opt"><input type="radio" name="t7q1" value="b" id="t7q1b"><label for="t7q1b">Линейный</label></div>
+        <div class="opt"><input type="radio" name="t7q1" value="c" id="t7q1c"><label for="t7q1c">Циклический</label></div>
+      </div>
+    </div>
+    <div class="quiz-q">
+      <p>2. Что позволяют делать параллельные алгоритмы в WeDo 2.0?</p>
+      <div class="options">
+        <div class="opt"><input type="radio" name="t7q2" value="a" id="t7q2a"><label for="t7q2a">Выполнять только одно действие</label></div>
+        <div class="opt"><input type="radio" name="t7q2" value="b" id="t7q2b"><label for="t7q2b">Выполнять несколько цепочек блоков одновременно</label></div>
+        <div class="opt"><input type="radio" name="t7q2" value="c" id="t7q2c"><label for="t7q2c">Останавливать программу</label></div>
+      </div>
+    </div>
+    <div class="quiz-q">
+      <p>3. Какой блок используется для бесконечного цикла?</p>
+      <div class="options">
+        <div class="opt"><input type="radio" name="t7q3" value="a" id="t7q3a"><label for="t7q3a">Повторить 10 раз</label></div>
+        <div class="opt"><input type="radio" name="t7q3" value="b" id="t7q3b"><label for="t7q3b">Навсегда</label></div>
+        <div class="opt"><input type="radio" name="t7q3" value="c" id="t7q3c"><label for="t7q3c">Ждать</label></div>
+      </div>
+    </div>
+    <div class="quiz-q">
+      <p>4. Что такое вложенная конструкция в программировании?</p>
+      <div class="options">
+        <div class="opt"><input type="radio" name="t7q4" value="a" id="t7q4a"><label for="t7q4a">Деталь внутри другой детали</label></div>
+        <div class="opt"><input type="radio" name="t7q4" value="b" id="t7q4b"><label for="t7q4b">Цикл или условие внутри другого цикла/условия</label></div>
+        <div class="opt"><input type="radio" name="t7q4" value="c" id="t7q4c"><label for="t7q4c">Два мотора на одном порту</label></div>
+      </div>
+    </div>
+    <div class="quiz-q">
+      <p>5. Разветвляющийся алгоритм использует блок ...</p>
+      <div class="options">
+        <div class="opt"><input type="radio" name="t7q5" value="a" id="t7q5a"><label for="t7q5a">Навсегда</label></div>
+        <div class="opt"><input type="radio" name="t7q5" value="b" id="t7q5b"><label for="t7q5b">Если-иначе</label></div>
+        <div class="opt"><input type="radio" name="t7q5" value="c" id="t7q5c"><label for="t7q5c">Звук</label></div>
+      </div>
+    </div>
+    <div style="text-align:center;margin-top:16px">
+      <button class="btn" onclick="checkQuiz('qw7',{t7q1:'b',t7q2:'b',t7q3:'b',t7q4:'b',t7q5:'b'})">Проверить ответы</button>
+    </div>
+    <div class="quiz-result" id="qw7-result"></div>
+  </div>
+  <div style="text-align:center;margin-top:16px;display:flex;justify-content:center;gap:10px;">
+    <button class="btn secondary" onclick="show('t6')">← Тест 6</button>
+    <button class="btn" onclick="show('t8')">Тест 8 →</button>
+  </div>
+</section>
+
+<!-- TEST 8 -->
+<section id="t8" class="section">
+  <h2 class="section-title">Тест 8: Проектирование роботов</h2>
+  <div class="quiz-wrap" id="qw8">
+    <div class="quiz-q">
+      <p>1. Какой первый этап при создании итогового проекта?</p>
+      <div class="options">
+        <div class="opt"><input type="radio" name="t8q1" value="a" id="t8q1a"><label for="t8q1a">Написание программы</label></div>
+        <div class="opt"><input type="radio" name="t8q1" value="b" id="t8q1b"><label for="t8q1b">Выбор темы и планирование</label></div>
+        <div class="opt"><input type="radio" name="t8q1" value="c" id="t8q1c"><label for="t8q1c">Тестирование</label></div>
+      </div>
+    </div>
+    <div class="quiz-q">
+      <p>2. Что обязательно должно быть в структуре проекта для защиты?</p>
+      <div class="options">
+        <div class="opt"><input type="radio" name="t8q2" value="a" id="t8q2a"><label for="t8q2a">Только фотографии</label></div>
+        <div class="opt"><input type="radio" name="t8q2" value="b" id="t8q2b"><label for="t8q2b">Описание идеи, схема сборки, программа, результаты, выводы</label></div>
+        <div class="opt"><input type="radio" name="t8q2" value="c" id="t8q2c"><label for="t8q2c">Только программный код</label></div>
+      </div>
+    </div>
+    <div class="quiz-q">
+      <p>3. Сколько минут занимает защита проекта?</p>
+      <div class="options">
+        <div class="opt"><input type="radio" name="t8q3" value="a" id="t8q3a"><label for="t8q3a">1–2 минуты</label></div>
+        <div class="opt"><input type="radio" name="t8q3" value="b" id="t8q3b"><label for="t8q3b">5–7 минут</label></div>
+        <div class="opt"><input type="radio" name="t8q3" value="c" id="t8q3c"><label for="t8q3c">30 минут</label></div>
+      </div>
+    </div>
+    <div class="quiz-q">
+      <p>4. Что нужно делать при обнаружении проблемы во время тестирования?</p>
+      <div class="options">
+        <div class="opt"><input type="radio" name="t8q4" value="a" id="t8q4a"><label for="t8q4a">Бросить проект</label></div>
+        <div class="opt"><input type="radio" name="t8q4" value="b" id="t8q4b"><label for="t8q4b">Найти причину, внести улучшения и зафиксировать изменения</label></div>
+        <div class="opt"><input type="radio" name="t8q4" value="c" id="t8q4c"><label for="t8q4c">Игнорировать проблему</label></div>
+      </div>
+    </div>
+    <div class="quiz-q">
+      <p>5. Какой навык развивает защита проекта перед группой?</p>
+      <div class="options">
+        <div class="opt"><input type="radio" name="t8q5" value="a" id="t8q5a"><label for="t8q5a">Навык рисования</label></div>
+        <div class="opt"><input type="radio" name="t8q5" value="b" id="t8q5b"><label for="t8q5b">Навык публичных выступлений и аргументации</label></div>
+        <div class="opt"><input type="radio" name="t8q5" value="c" id="t8q5c"><label for="t8q5c">Навык пения</label></div>
+      </div>
+    </div>
+    <div style="text-align:center;margin-top:16px">
+      <button class="btn" onclick="checkQuiz('qw8',{t8q1:'b',t8q2:'b',t8q3:'b',t8q4:'b',t8q5:'b'})">Проверить ответы</button>
+    </div>
+    <div class="quiz-result" id="qw8-result"></div>
+  </div>
+  <div style="text-align:center;margin-top:16px;display:flex;justify-content:center;gap:10px;">
+    <button class="btn secondary" onclick="show('t7')">← Тест 7</button>
+    <button class="btn secondary" disabled style="opacity:.35;cursor:default;">Вперёд →</button>
+  </div>
+</section>
+
+<!-- TRAINERS HUB -->
+<section id="trainers" class="section">
+  <h2 class="section-title">🎮 Интерактивные тренажёры</h2>
+  <p style="color:var(--muted);font-size:.95rem;margin-bottom:24px;">Выберите тренажёр для закрепления знаний:</p>
+  <div class="features" style="justify-content:flex-start;">
+    <div class="feat" onclick="show('flash')">
+      <div class="icon">🃏</div>
+      <h3>Флэшкарты</h3>
+      <p>Учи термины с карточками — переворачивай и оценивай себя</p>
+    </div>
+    <div class="feat" onclick="show('match')">
+      <div class="icon">🔗</div>
+      <h3>Соедини термин</h3>
+      <p>Соедини термины с определениями — проверь себя</p>
+    </div>
+    <div class="feat" onclick="show('blitz')">
+      <div class="icon">⚡</div>
+      <h3>Викторина-блиц</h3>
+      <p>10 вопросов на время — успей ответить до конца таймера</p>
+    </div>
+    <div class="feat" onclick="show('fillword')">
+      <div class="icon">✏️</div>
+      <h3>Вставь слово</h3>
+      <p>Выбери пропущенное слово в предложении</p>
+    </div>
+    <div class="feat" onclick="show('sorter')">
+      <div class="icon">🔢</div>
+      <h3>Расставь по порядку</h3>
+      <p>Перетащи шаги алгоритма в правильную последовательность</p>
+    </div>
+    <div class="feat" onclick="show('oddone')">
+      <div class="icon">🔍</div>
+      <h3>Найди лишнее</h3>
+      <p>Из четырёх слов выбери одно, которое не подходит к группе</p>
+    </div>
+  </div>
+</section>
+
+<!-- FLASHCARDS -->
+<section id="flash" class="section">
+  <h2 class="section-title">🃏 Флэшкарты</h2>
+  <p style="color:var(--muted);font-size:.9rem;margin-bottom:20px;">Нажмите на карточку, чтобы увидеть определение. Затем оцените себя — «Знаю» или «Повторить».</p>
+
+  <div class="flash-stats">
+    <div class="flash-stat"><div class="fs-num" id="fs-total">0</div><div class="fs-label">Всего</div></div>
+    <div class="flash-stat"><div class="fs-num" id="fs-know" style="color:#22c55e">0</div><div class="fs-label">Знаю ✓</div></div>
+    <div class="flash-stat"><div class="fs-num" id="fs-again" style="color:#f59e0b">0</div><div class="fs-label">Повторить</div></div>
+    <div class="flash-stat"><div class="fs-num" id="fs-left">0</div><div class="fs-label">Осталось</div></div>
+  </div>
+
+  <div class="flash-progress-wrap"><div class="flash-progress-fill" id="flash-prog" style="width:0%"></div></div>
+  <div class="flash-counter" id="flash-counter">Карточка 1 из 20</div>
+
+  <div class="flash-arena">
+    <div class="flash-card" id="flashCard" onclick="flipCard()">
+      <div class="flash-face flash-front">
+        <div class="f-hint">Термин — нажмите чтобы перевернуть</div>
+        <div class="f-term" id="flash-term">—</div>
+      </div>
+      <div class="flash-face flash-back">
+        <div class="f-hint">Определение</div>
+        <div class="f-def" id="flash-def">—</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="flash-controls" id="flash-controls" style="display:none">
+    <button class="flash-btn-again" onclick="flashAnswer(false)">↩ Повторить</button>
+    <button class="flash-btn-know" onclick="flashAnswer(true)">✓ Знаю</button>
+  </div>
+
+  <div style="text-align:center;margin-bottom:10px;">
+    <button class="btn secondary" onclick="initFlash()" style="font-size:.82rem;padding:7px 18px;">🔀 Перемешать заново</button>
+  </div>
+
+  <div class="flash-done" id="flash-done">
+    <div class="done-icon">🎉</div>
+    <h3>Раунд завершён!</h3>
+    <p id="flash-done-msg"></p>
+    <button class="btn" onclick="initFlash()">🔀 Начать заново</button>
+  </div>
+
+  <div style="text-align:center;margin-top:20px;">
+    <button class="btn secondary" onclick="show('trainers')">← К тренажёрам</button>
+  </div>
+</section>
+
+<!-- MATCH GAME -->
+<section id="match" class="section">
+  <h2 class="section-title">🔗 Соедини термин с определением</h2>
+  <p style="color:var(--muted);font-size:.9rem;margin-bottom:20px;">Кликните на термин слева, затем на подходящее определение справа. Соедините все пары и нажмите «Проверить».</p>
+  <div class="match-wrap" id="matchWrap">
+    <svg class="match-svg" id="matchSvg"></svg>
+    <div class="match-cols">
+      <div class="match-col" id="matchLeft"></div>
+      <div class="match-col" id="matchRight"></div>
+    </div>
+  </div>
+  <div class="match-actions">
+    <button class="btn" onclick="checkMatch()">✅ Проверить</button>
+    <button class="btn secondary" onclick="initMatch()">🔀 Перемешать</button>
+  </div>
+  <div class="match-result-msg" id="matchMsg"></div>
+
+  <div style="text-align:center;margin-top:20px;">
+    <button class="btn secondary" onclick="show('trainers')">← К тренажёрам</button>
+  </div>
+</section>
+
+<!-- BLITZ QUIZ -->
+<section id="blitz" class="section">
+  <h2 class="section-title">⚡ Викторина-блиц</h2>
+  <p style="color:var(--muted);font-size:.9rem;margin-bottom:20px;">10 вопросов — на каждый 15 секунд. Выбери правильный ответ до истечения времени!</p>
+
+  <div style="display:flex;gap:16px;justify-content:center;flex-wrap:wrap;margin-bottom:20px;">
+    <div class="flash-stat"><div class="fs-num" id="bz-score" style="color:#22c55e">0</div><div class="fs-label">Очки</div></div>
+    <div class="flash-stat"><div class="fs-num" id="bz-qnum">1</div><div class="fs-label">Вопрос</div></div>
+    <div class="flash-stat"><div class="fs-num" id="bz-timer" style="color:#f59e0b">15</div><div class="fs-label">Секунд</div></div>
+  </div>
+
+  <div class="flash-progress-wrap" style="margin-bottom:20px;"><div class="flash-progress-fill" id="bz-prog" style="width:0%"></div></div>
+
+  <div id="bz-game">
+    <div class="quiz-wrap" style="padding:28px;">
+      <p id="bz-question" style="font-size:1.15rem;font-weight:700;color:var(--accent2);margin-bottom:20px;text-align:center;min-height:56px;">—</p>
+      <div id="bz-options" style="display:grid;grid-template-columns:1fr 1fr;gap:12px;"></div>
+    </div>
+  </div>
+
+  <div id="bz-done" style="display:none;text-align:center;padding:30px;">
+    <div style="font-size:3rem;margin-bottom:12px;">🏆</div>
+    <h3 style="color:var(--accent2);font-size:1.4rem;margin-bottom:8px;">Викторина завершена!</h3>
+    <p id="bz-done-msg" style="color:var(--muted);margin-bottom:20px;"></p>
+    <button class="btn" onclick="initBlitz()">🔄 Сыграть ещё раз</button>
+  </div>
+
+  <div style="text-align:center;margin-top:20px;">
+    <button class="btn secondary" onclick="show('trainers')">← К тренажёрам</button>
+  </div>
+</section>
+
+<!-- FILL THE WORD -->
+<section id="fillword" class="section">
+  <h2 class="section-title">✏️ Вставь пропущенное слово</h2>
+  <p style="color:var(--muted);font-size:.9rem;margin-bottom:20px;">Прочитай предложение и выбери подходящее слово вместо пропуска.</p>
+
+  <div style="display:flex;gap:16px;justify-content:center;flex-wrap:wrap;margin-bottom:20px;">
+    <div class="flash-stat"><div class="fs-num" id="fw-correct" style="color:#22c55e">0</div><div class="fs-label">Верно</div></div>
+    <div class="flash-stat"><div class="fs-num" id="fw-wrong" style="color:#dc3545">0</div><div class="fs-label">Ошибок</div></div>
+    <div class="flash-stat"><div class="fs-num" id="fw-left">0</div><div class="fs-label">Осталось</div></div>
+  </div>
+
+  <div class="flash-progress-wrap" style="margin-bottom:20px;"><div class="flash-progress-fill" id="fw-prog" style="width:0%"></div></div>
+
+  <div id="fw-game">
+    <div class="quiz-wrap" style="padding:28px;">
+      <p id="fw-sentence" style="font-size:1.1rem;line-height:1.8;text-align:center;margin-bottom:24px;min-height:60px;">—</p>
+      <div id="fw-options" style="display:flex;flex-wrap:wrap;gap:12px;justify-content:center;"></div>
+      <div id="fw-feedback" style="text-align:center;margin-top:16px;font-weight:700;font-size:1rem;min-height:28px;"></div>
+    </div>
+  </div>
+
+  <div id="fw-done" style="display:none;text-align:center;padding:30px;">
+    <div style="font-size:3rem;margin-bottom:12px;">✅</div>
+    <h3 style="color:var(--accent2);font-size:1.4rem;margin-bottom:8px;">Все задания выполнены!</h3>
+    <p id="fw-done-msg" style="color:var(--muted);margin-bottom:20px;"></p>
+    <button class="btn" onclick="initFillWord()">🔄 Начать заново</button>
+  </div>
+
+  <div style="text-align:center;margin-top:20px;">
+    <button class="btn secondary" onclick="show('trainers')">← К тренажёрам</button>
+  </div>
+</section>
+
+<!-- SORTER -->
+<section id="sorter" class="section">
+  <h2 class="section-title">🔢 Расставь по порядку</h2>
+  <p style="color:var(--muted);font-size:.9rem;margin-bottom:20px;">Перетащи шаги в правильную последовательность, затем нажми «Проверить».</p>
+
+  <div id="sorter-game">
+    <div id="sorter-task-label" style="font-weight:700;color:var(--accent2);margin-bottom:14px;font-size:1rem;"></div>
+    <div id="sorter-list" style="display:flex;flex-direction:column;gap:10px;max-width:600px;margin:0 auto 20px;"></div>
+    <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;">
+      <button class="btn" onclick="checkSorter()">✅ Проверить</button>
+      <button class="btn secondary" onclick="initSorter()">🔀 Новое задание</button>
+    </div>
+    <div id="sorter-msg" style="text-align:center;margin-top:16px;font-weight:700;font-size:1rem;min-height:28px;"></div>
+  </div>
+
+  <div style="text-align:center;margin-top:20px;">
+    <button class="btn secondary" onclick="show('trainers')">← К тренажёрам</button>
+  </div>
+</section>
+
+<!-- ODD ONE OUT -->
+<section id="oddone" class="section">
+  <h2 class="section-title">🔍 Найди лишнее</h2>
+  <p style="color:var(--muted);font-size:.9rem;margin-bottom:20px;">Из четырёх слов выбери одно, которое не относится к данной группе.</p>
+
+  <div style="display:flex;gap:16px;justify-content:center;flex-wrap:wrap;margin-bottom:20px;">
+    <div class="flash-stat"><div class="fs-num" id="oo-score" style="color:#22c55e">0</div><div class="fs-label">Верно</div></div>
+    <div class="flash-stat"><div class="fs-num" id="oo-total">0</div><div class="fs-label">Всего</div></div>
+    <div class="flash-stat"><div class="fs-num" id="oo-streak" style="color:#f59e0b">0</div><div class="fs-label">Серия 🔥</div></div>
+  </div>
+
+  <div id="oo-game" style="max-width:560px;margin:0 auto;">
+    <div class="quiz-wrap" style="padding:28px;">
+      <p id="oo-category" style="font-size:.85rem;color:var(--muted);text-align:center;margin-bottom:6px;text-transform:uppercase;letter-spacing:.5px;">Категория</p>
+      <p id="oo-hint" style="font-size:1rem;font-weight:700;color:var(--accent2);text-align:center;margin-bottom:20px;">Найди лишнее слово:</p>
+      <div id="oo-options" style="display:grid;grid-template-columns:1fr 1fr;gap:12px;"></div>
+      <div id="oo-feedback" style="text-align:center;margin-top:16px;font-weight:700;font-size:1rem;min-height:28px;"></div>
+    </div>
+  </div>
+
+  <div id="oo-done" style="display:none;text-align:center;padding:30px;">
+    <div style="font-size:3rem;margin-bottom:12px;">🎯</div>
+    <h3 style="color:var(--accent2);font-size:1.4rem;margin-bottom:8px;">Раунд завершён!</h3>
+    <p id="oo-done-msg" style="color:var(--muted);margin-bottom:20px;"></p>
+    <button class="btn" onclick="initOddOne()">🔄 Сыграть ещё раз</button>
+  </div>
+
+  <div style="text-align:center;margin-top:20px;">
+    <button class="btn secondary" onclick="show('trainers')">← К тренажёрам</button>
+  </div>
+</section>
+
+<!-- GLOSSARY -->
+<section id="gloss" class="section">
+  <h2 class="section-title">📖 Глоссарий</h2>
+  <p style="color:var(--muted);margin-bottom:16px;font-size:.9rem;">Нажмите на букву, чтобы раскрыть термины</p>
+  <div id="glossContainer"></div>
+</section>
+
+<!-- SOURCES -->
+<section id="sources" class="section">
+  <h2 class="section-title">Источники</h2>
+  <ul class="sources-list">
+    <li>LEGO Education. <em>Руководство пользователя LEGO WeDo 2.0.</em> — LEGO Group, 2016.</li>
+    <li>Филиппов С.А. <em>Робототехника для детей и родителей.</em> — СПб.: Наука, 2019.</li>
+    <li>Игнатьев А.С. <em>Основы робототехники на LEGO WeDo 2.0.</em> — М.: ДМК Пресс, 2021.</li>
+    <li>Официальный сайт LEGO Education: <a href="https://education.lego.com" target="_blank">education.lego.com</a></li>
+    <li>Scratch Foundation. <em>Блочное программирование для начинающих.</em> — <a href="https://scratch.mit.edu" target="_blank">scratch.mit.edu</a></li>
+  </ul>
+</section>
+
+</div><!-- /container -->
+
+<script>
+// ── Theme ──────────────────────────────────────────────
+const themeBtn = document.getElementById('themeBtn');
+if(localStorage.getItem('theme')==='dark'){document.body.classList.add('dark');themeBtn.textContent='☀️ Светлая';}
+themeBtn.onclick=()=>{
+  document.body.classList.toggle('dark');
+  const d=document.body.classList.contains('dark');
+  themeBtn.textContent=d?'☀️ Светлая':'🌙 Тёмная';
+  localStorage.setItem('theme',d?'dark':'light');
+};
+
+// ── Scroll ─────────────────────────────────────────────
+const scrollBtn=document.getElementById('scrollTopBtn');
+const bar=document.getElementById('progress-bar');
+window.addEventListener('scroll',()=>{
+  const s=document.documentElement.scrollTop;
+  const h=document.documentElement.scrollHeight-document.documentElement.clientHeight;
+  bar.style.width=(s/h*100)+'%';
+  scrollBtn.style.display=s>300?'flex':'none';
+});
+scrollBtn.onclick=()=>window.scrollTo({top:0,behavior:'smooth'});
+
+// ── Section navigation ─────────────────────────────────
+const SECTIONS=['main','anno','r1','r2','r3','r4','r5','r6','r7','r8',
+  'p1','p2','p3','p4','p5','p6','p7','p8',
+  't1','t2','t3','t4','t5','t6','t7','t8','gloss','trainers','flash','match','blitz','fillword','sorter','oddone','sources'];
+
+function show(id){
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+  const el=document.getElementById(id);
+  if(el){el.classList.add('active');}
+  window.scrollTo({top:0,behavior:'smooth'});
+  history.replaceState(null,'','#'+id);
+}
+
+// Load from hash
+const hash=location.hash.replace('#','');
+if(hash && SECTIONS.includes(hash)) show(hash);
+
+// ── Hint toggle ────────────────────────────────────────
+function toggleHint(id){
+  const el=document.getElementById(id);
+  el.classList.toggle('visible');
+}
+
+// ── Progress tracking ──────────────────────────────────
+const TASKS=['p1','p2','p3','p4','p5','p6','p7','p8'];
+const TASK_LABELS=['Задание 1','Задание 2','Задание 3','Задание 4','Задание 5','Задание 6','Задание 7','Задание 8'];
+let done=JSON.parse(localStorage.getItem('doneTasks')||'[]');
+
+function renderProgress(){
+  const c=document.getElementById('progressSteps');
+  if(!c)return;
+  c.innerHTML='';
+  TASKS.forEach((t,i)=>{
+    const b=document.createElement('span');
+    const isDone=done.includes(t);
+    b.className='step-badge'+(isDone?' done':'');
+    b.innerHTML=isDone
+      ? `<span style="font-size:1rem;line-height:1">✅</span>${TASK_LABELS[i]}`
+      : `<span style="font-size:.9rem;opacity:.5">○</span>${TASK_LABELS[i]}`;
+    b.onclick=()=>show(t);
+    c.appendChild(b);
+  });
+  const cnt=document.getElementById('progressCount');
+  if(cnt) cnt.textContent=`(${done.length} / ${TASKS.length})`;
+}
+
+function resetProgress(){
+  done=[];
+  localStorage.removeItem('doneTasks');
+  renderProgress();
+}
+
+function markDone(id){
+  if(!done.includes(id)){done.push(id);localStorage.setItem('doneTasks',JSON.stringify(done));}
+  renderProgress();
+}
+
+renderProgress();
+
+// ── Quiz ───────────────────────────────────────────────
+function checkQuiz(wrapperId, answers){
+  const wrap=document.getElementById(wrapperId);
+  if(!wrap)return;
+  let score=0;
+  const total=Object.keys(answers).length;
+
+  // Reset styles
+  wrap.querySelectorAll('.opt').forEach(o=>o.classList.remove('correct','wrong'));
+
+  Object.entries(answers).forEach(([name,correct])=>{
+    const opts=wrap.querySelectorAll(`input[name="${name}"]`);
+    opts.forEach(inp=>{
+      const opt=inp.closest('.opt');
+      if(inp.value===correct){
+        opt.classList.add('correct');
+        if(inp.checked) score++;
+      } else if(inp.checked){
+        opt.classList.add('wrong');
+      }
+    });
+  });
+
+  const pct=Math.round(score/total*100);
+  const res=wrap.querySelector('.quiz-result');
+  if(pct===100){
+    res.className='quiz-result success';
+    res.innerHTML=`🎉 Отлично! ${score}/${total} — ${pct}%. Вы отлично знаете материал!`;
+  } else if(pct>=60){
+    res.className='quiz-result partial';
+    res.innerHTML=`📚 Хорошо! ${score}/${total} — ${pct}%. Повторите разделы с ошибками.`;
+  } else {
+    res.className='quiz-result fail';
+    res.innerHTML=`📖 Нужно повторить! ${score}/${total} — ${pct}%. Правильные ответы выделены зелёным.`;
+  }
+  res.style.display='block';
+  res.scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+
+// ── Glossary ───────────────────────────────────────────
+const glossData={
+  "А":[["Алгоритм","Последовательность команд для решения задачи."],["Актуатор","Устройство, преобразующее энергию в движение."]],
+  "Б":[["Балка","Конструкционная деталь LEGO для каркаса."],["Bluetooth","Технология беспроводной связи ближнего радиуса."]],
+  "В":[["Втулка","Деталь для фиксации осей, предотвращает люфт."]],
+  "Д":[["Датчик движения","ИК-дальномер, измеряет расстояние 0–10 см."],["Датчик наклона","Распознаёт 6 положений тела в пространстве."]],
+  "К":[["Конвейер","Механизм для непрерывной транспортировки объектов."],["Крутящий момент","Мера вращательного усилия мотора."]],
+  "Л":[["Люфт","Нежелательный зазор в механических соединениях."]],
+  "М":[["Мотор","Электродвигатель, создающий вращение."],["Механическая передача","Устройство для передачи вращения между валами."]],
+  "П":[["Понижающая передача","Увеличивает момент, уменьшает скорость (i > 1)."],["Повышающая передача","Увеличивает скорость, уменьшает момент (i < 1)."],["Параллельный алгоритм","Несколько цепочек блоков, выполняемых одновременно."]],
+  "Р":[["Ременная передача","Передача вращения с помощью резинового ремня."],["Редуктор","Механизм для изменения скорости и момента вращения."]],
+  "С":[["Самоторможение","Свойство червячной передачи: невозможность обратного вращения."],["СмартХаб","Программируемый блок — мозг робота WeDo 2.0."]],
+  "Ц":[["Цикл","Блок программирования для повторения действий."],["Центр масс","Точка, в которой сосредоточена масса конструкции."]],
+  "Ч":[["Червячная передача","Передача с большим передаточным числом и самоторможением."]],
+  "Ш":[["Шестерня","Зубчатое колесо для передачи вращения."],["Шасси","Несущая конструкция (рама) робота."]]
+};
+
+const gc=document.getElementById('glossContainer');
+if(gc){
+  Object.entries(glossData).forEach(([letter,terms])=>{
+    const g=document.createElement('div'); g.className='gloss-group';
+    const l=document.createElement('div'); l.className='gloss-letter';
+    l.innerHTML=`${letter} <span class="arrow">▼</span>`;
+    const items=document.createElement('div'); items.className='gloss-items';
+    terms.forEach(([t,d])=>{
+      const p=document.createElement('p');
+      p.innerHTML=`<strong>${t}</strong> — ${d}`;
+      items.appendChild(p);
+    });
+    l.onclick=()=>{
+      const open=items.style.display==='block';
+      items.style.display=open?'none':'block';
+      l.classList.toggle('open',!open);
+    };
+    g.appendChild(l); g.appendChild(items); gc.appendChild(g);
+  });
+}
+// ── Timer ──────────────────────────────────────────────
+let timerStart=parseInt(localStorage.getItem('timerStart')||Date.now());
+let timerPaused=false;
+let timerPausedAt=parseInt(localStorage.getItem('timerPausedAt')||0);
+localStorage.setItem('timerStart',timerStart);
+
+function updateTimer(){
+  if(timerPaused) return;
+  const elapsed=Math.floor((Date.now()-timerStart)/1000);
+  const m=String(Math.floor(elapsed/60)).padStart(2,'0');
+  const s=String(elapsed%60).padStart(2,'0');
+  const el=document.getElementById('timerDisplay');
+  if(el) el.textContent=`${m}:${s}`;
+}
+
+function toggleTimer(){
+  const btn=document.getElementById('timerPauseBtn');
+  const dot=document.getElementById('timerDot');
+  if(timerPaused){
+    // resume: shift start forward by paused duration
+    timerStart=Date.now()-timerPausedAt;
+    localStorage.setItem('timerStart',timerStart);
+    timerPaused=false;
+    if(btn) btn.textContent='⏸';
+    if(dot){dot.classList.remove('paused');}
+  } else {
+    timerPausedAt=Math.floor((Date.now()-timerStart)/1000)*1000;
+    timerPaused=true;
+    if(btn) btn.textContent='▶';
+    if(dot){dot.classList.add('paused');}
+  }
+}
+
+function resetTimer(){
+  timerStart=Date.now();
+  timerPaused=false;
+  timerPausedAt=0;
+  localStorage.setItem('timerStart',timerStart);
+  localStorage.removeItem('timerPausedAt');
+  const btn=document.getElementById('timerPauseBtn');
+  const dot=document.getElementById('timerDot');
+  if(btn) btn.textContent='⏸';
+  if(dot) dot.classList.remove('paused');
+  const el=document.getElementById('timerDisplay');
+  if(el) el.textContent='00:00';
+}
+
+setInterval(updateTimer,1000);
+updateTimer();
+
+// ── Gear calculator ────────────────────────────────────
+function calcGear(){
+  const z1=parseFloat(document.getElementById('gc-z1').value)||1;
+  const z2=parseFloat(document.getElementById('gc-z2').value)||1;
+  const rpm=parseFloat(document.getElementById('gc-rpm').value)||150;
+  const i=(z2/z1).toFixed(2);
+  const outRpm=(rpm/i).toFixed(1);
+  const type=i>1?'Понижающая ↓':'Повышающая ↑';
+  const moment=i>1?`× ${i} (увеличивается)`:`÷ ${(1/i).toFixed(2)} (уменьшается)`;
+  document.querySelector('#gc-i .chip-val').textContent=i;
+  document.querySelector('#gc-type .chip-val').textContent=type;
+  document.querySelector('#gc-out .chip-val').textContent=outRpm+' об/мин';
+  document.querySelector('#gc-moment .chip-val').textContent=moment;
+}
+calcGear();
+
+// ── Read progress bar ──────────────────────────────────
+const READ_SECTIONS=['r1','r2','r3','r4','r5','r6','r7','r8'];
+function updateReadBar(id){
+  if(!READ_SECTIONS.includes(id)) return;
+  const sec=document.getElementById(id);
+  if(!sec) return;
+  const bar=document.getElementById('rb-'+id);
+  if(!bar) return;
+  const rect=sec.getBoundingClientRect();
+  const secH=sec.offsetHeight;
+  const visible=Math.min(window.innerHeight-rect.top, secH);
+  const pct=Math.max(0,Math.min(100,(visible/secH)*100));
+  bar.style.width=pct+'%';
+}
+let currentSection='main';
+const _origShow=show;
+window.addEventListener('scroll',()=>{ updateReadBar(currentSection); });
+
+// Patch show() to track current section
+const __show=show;
+window.show=function(id){
+  currentSection=id;
+  __show(id);
+  setTimeout(()=>updateReadBar(id),100);
+};
+
+// ── Confetti ───────────────────────────────────────────
+function launchConfetti(){
+  const canvas=document.getElementById('confettiCanvas');
+  canvas.style.display='block';
+  const ctx=canvas.getContext('2d');
+  canvas.width=window.innerWidth;
+  canvas.height=window.innerHeight;
+  const pieces=Array.from({length:120},()=>({
+    x:Math.random()*canvas.width, y:Math.random()*-canvas.height,
+    r:Math.random()*6+4, c:`hsl(${Math.random()*360},90%,55%)`,
+    vx:(Math.random()-0.5)*4, vy:Math.random()*4+2,
+    rot:Math.random()*360, vr:(Math.random()-0.5)*6
+  }));
+  let frame=0;
+  function draw(){
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    pieces.forEach(p=>{
+      ctx.save(); ctx.translate(p.x,p.y); ctx.rotate(p.rot*Math.PI/180);
+      ctx.fillStyle=p.c; ctx.fillRect(-p.r/2,-p.r/2,p.r,p.r*0.6);
+      ctx.restore();
+      p.x+=p.vx; p.y+=p.vy; p.rot+=p.vr;
+    });
+    frame++;
+    if(frame<180) requestAnimationFrame(draw);
+    else{ ctx.clearRect(0,0,canvas.width,canvas.height); canvas.style.display='none'; }
+  }
+  draw();
+}
+
+// Patch markDone to trigger confetti when all done
+const _markDone=markDone;
+window.markDone=function(id){
+  _markDone(id);
+  if(done.length===TASKS.length) setTimeout(launchConfetti,400);
+};
+
+// ── Flashcards ─────────────────────────────────────────
+const FLASH_DATA=[
+  ['Алгоритм','Точная последовательность команд для решения задачи'],
+  ['СмартХаб','Программируемый управляющий блок — «мозг» робота WeDo 2.0'],
+  ['Датчик движения','ИК-дальномер, измеряет расстояние от 0 до 10 см'],
+  ['Датчик наклона','Распознаёт 6 положений: вверх, вниз, влево, вправо, нет наклона, тряска'],
+  ['Передаточное число','i = Z₂ / Z₁ — отношение зубьев ведомой шестерни к ведущей'],
+  ['Понижающая передача','Передача с i > 1: увеличивает момент, уменьшает скорость'],
+  ['Повышающая передача','Передача с i < 1: увеличивает скорость, уменьшает момент'],
+  ['Червячная передача','Передача с самоторможением: червяк вращает колесо, но не наоборот'],
+  ['Ременная передача','Передача вращения через резиновый ремень между шкивами, КПД ~95%'],
+  ['Люфт','Нежелательный зазор в механических соединениях, снижающий точность'],
+  ['Цикл','Блок программирования для многократного повторения действий'],
+  ['Линейный алгоритм','Алгоритм, в котором команды выполняются строго по порядку'],
+  ['Разветвляющийся алгоритм','Алгоритм с условием «Если-иначе», позволяющий роботу принимать решения'],
+  ['Bluetooth LE','Версия Bluetooth с малым энергопотреблением, используется в СмартХабе'],
+  ['Крутящий момент','Мера вращательного усилия мотора, измеряется в Н·мм'],
+  ['Самоторможение','Свойство червячной передачи: невозможность обратного вращения'],
+  ['Центр масс','Точка, в которой сосредоточена вся масса конструкции'],
+  ['Редуктор','Механизм для изменения скорости и момента вращения'],
+  ['Параллельный алгоритм','Несколько цепочек блоков, выполняемых одновременно'],
+  ['MEMS-акселерометр','Микроэлектромеханический датчик ускорения, основа датчика наклона'],
+  ['Шасси','Несущая конструкция (рама) робота'],
+  ['Итерационное проектирование','Цикл: проектирование → сборка → тест → улучшение → повторение'],
+  ['Блочное программирование','Визуальный способ программирования путём соединения готовых блоков'],
+  ['Конические шестерни','Шестерни для передачи вращения под углом 90°'],
+];
+
+let flashDeck=[];
+let flashIndex=0;
+let flashKnow=0;
+let flashAgain=0;
+let flashFlipped=false;
+
+function shuffle(arr){
+  const a=[...arr];
+  for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}
+  return a;
+}
+
+function initFlash(){
+  flashDeck=shuffle(FLASH_DATA);
+  flashIndex=0; flashKnow=0; flashAgain=0; flashFlipped=false;
+  document.getElementById('flash-done').style.display='none';
+  document.getElementById('flash-controls').style.display='none';
+  document.getElementById('flashCard').classList.remove('flipped');
+  updateFlashUI();
+  showFlashCard();
+}
+
+function showFlashCard(){
+  if(flashIndex>=flashDeck.length){
+    endFlash(); return;
+  }
+  flashFlipped=false;
+  const card=document.getElementById('flashCard');
+  card.classList.remove('flipped');
+  document.getElementById('flash-term').textContent=flashDeck[flashIndex][0];
+  document.getElementById('flash-def').textContent=flashDeck[flashIndex][1];
+  document.getElementById('flash-controls').style.display='none';
+  updateFlashUI();
+}
+
+function flipCard(){
+  if(flashIndex>=flashDeck.length) return;
+  flashFlipped=!flashFlipped;
+  document.getElementById('flashCard').classList.toggle('flipped',flashFlipped);
+  if(flashFlipped){
+    document.getElementById('flash-controls').style.display='flex';
+  }
+}
+
+function flashAnswer(know){
+  if(know) flashKnow++; else flashAgain++;
+  flashIndex++;
+  updateFlashUI();
+  setTimeout(showFlashCard,300);
+}
+
+function updateFlashUI(){
+  const total=flashDeck.length;
+  const left=Math.max(0,total-flashIndex);
+  document.getElementById('fs-total').textContent=total;
+  document.getElementById('fs-know').textContent=flashKnow;
+  document.getElementById('fs-again').textContent=flashAgain;
+  document.getElementById('fs-left').textContent=left;
+  document.getElementById('flash-counter').textContent=
+    flashIndex<total ? `Карточка ${flashIndex+1} из ${total}` : `Раунд завершён`;
+  const pct=total>0?(flashIndex/total*100):0;
+  document.getElementById('flash-prog').style.width=pct+'%';
+}
+
+function endFlash(){
+  document.getElementById('flash-controls').style.display='none';
+  const doneEl=document.getElementById('flash-done');
+  doneEl.style.display='block';
+  const pct=Math.round(flashKnow/flashDeck.length*100);
+  document.getElementById('flash-done-msg').textContent=
+    `Знаете: ${flashKnow} из ${flashDeck.length} (${pct}%). ${
+      pct===100?'Отлично, все термины освоены! 🏆':
+      pct>=70?'Хороший результат! Повторите оставшиеся термины.':
+      'Рекомендуем пройти ещё раз — практика делает мастера!'
+    }`;
+  if(pct===100) setTimeout(launchConfetti,300);
+}
+
+// Init flashcards when section opens
+const _origShowForFlash=window.show||show;
+window.show=function(id){
+  _origShowForFlash(id);
+  if(id==='flash' && flashDeck.length===0) initFlash();
+  if(id==='match' && matchPairs.length===0) initMatch();
+};
+
+// ── Match game ─────────────────────────────────────────
+const MATCH_POOL=[
+  ['Алгоритм','Последовательность команд для решения задачи'],
+  ['СмартХаб','Программируемый блок — «мозг» робота WeDo 2.0'],
+  ['Датчик движения','ИК-дальномер, измеряет расстояние 0–10 см'],
+  ['Датчик наклона','Распознаёт 6 положений в пространстве'],
+  ['Передаточное число','i = Z₂ / Z₁'],
+  ['Червячная передача','Обладает свойством самоторможения'],
+  ['Ременная передача','Передаёт вращение через резиновый ремень'],
+  ['Люфт','Нежелательный зазор в соединениях'],
+  ['Цикл','Блок для повторения действий'],
+  ['Центр масс','Точка сосредоточения массы конструкции'],
+  ['Bluetooth LE','Беспроводная связь с малым энергопотреблением'],
+  ['Конические шестерни','Передают вращение под углом 90°'],
+];
+
+let matchPairs=[];
+let matchSelected=null; // {side:'left'|'right', index}
+let matchConnections=[]; // [{left, right}]
+let matchChecked=false;
+
+function initMatch(){
+  matchSelected=null;
+  matchConnections=[];
+  matchChecked=false;
+  document.getElementById('matchMsg').textContent='';
+  // pick 6 random pairs
+  const pool=shuffle(MATCH_POOL).slice(0,6);
+  matchPairs=pool;
+  const leftOrder=shuffle([...Array(6).keys()]);
+  const rightOrder=shuffle([...Array(6).keys()]);
+  renderMatch(leftOrder,rightOrder);
+}
+
+function renderMatch(leftOrder,rightOrder){
+  const leftEl=document.getElementById('matchLeft');
+  const rightEl=document.getElementById('matchRight');
+  leftEl.innerHTML=''; rightEl.innerHTML='';
+  document.getElementById('matchSvg').innerHTML='';
+
+  leftOrder.forEach((pairIdx,i)=>{
+    const el=document.createElement('div');
+    el.className='match-item';
+    el.dataset.side='left'; el.dataset.pair=pairIdx; el.dataset.pos=i;
+    el.innerHTML=`<span class="match-dot"></span>${matchPairs[pairIdx][0]}`;
+    el.onclick=()=>onMatchClick('left',pairIdx,el);
+    leftEl.appendChild(el);
+  });
+  rightOrder.forEach((pairIdx,i)=>{
+    const el=document.createElement('div');
+    el.className='match-item';
+    el.dataset.side='right'; el.dataset.pair=pairIdx; el.dataset.pos=i;
+    el.innerHTML=`<span class="match-dot"></span>${matchPairs[pairIdx][1]}`;
+    el.onclick=()=>onMatchClick('right',pairIdx,el);
+    rightEl.appendChild(el);
+  });
+}
+
+function onMatchClick(side,pairIdx,el){
+  if(matchChecked) return;
+  if(!matchSelected){
+    // first click — must be left side
+    if(side!=='left') return;
+    matchSelected={side,pairIdx,el};
+    el.classList.add('selected');
+  } else {
+    if(side==='left'){
+      // re-select left
+      matchSelected.el.classList.remove('selected');
+      matchSelected={side,pairIdx,el};
+      el.classList.add('selected');
+      return;
+    }
+    // second click — right side
+    const leftPair=matchSelected.pairIdx;
+    const rightPair=pairIdx;
+    // remove existing connection from this left item
+    matchConnections=matchConnections.filter(c=>c.left!==leftPair);
+    // remove existing connection to this right item
+    matchConnections=matchConnections.filter(c=>c.right!==rightPair);
+    matchConnections.push({left:leftPair,right:rightPair});
+    matchSelected.el.classList.remove('selected');
+    matchSelected.el.classList.add('connected');
+    el.classList.add('connected');
+    matchSelected=null;
+    drawLines();
+  }
+}
+
+function getItemEl(side,pairIdx){
+  const col=document.getElementById(side==='left'?'matchLeft':'matchRight');
+  return [...col.querySelectorAll('.match-item')].find(e=>parseInt(e.dataset.pair)===pairIdx);
+}
+
+function getDotPos(el,side){
+  const wrap=document.getElementById('matchWrap');
+  const wRect=wrap.getBoundingClientRect();
+  const eRect=el.getBoundingClientRect();
+  const dot=el.querySelector('.match-dot');
+  const dRect=dot.getBoundingClientRect();
+  return{
+    x:dRect.left+dRect.width/2-wRect.left,
+    y:dRect.top+dRect.height/2-wRect.top
+  };
+}
+
+function drawLines(results){
+  const svg=document.getElementById('matchSvg');
+  const wrap=document.getElementById('matchWrap');
+  svg.setAttribute('viewBox',`0 0 ${wrap.offsetWidth} ${wrap.offsetHeight}`);
+  svg.innerHTML='';
+  matchConnections.forEach(c=>{
+    const lEl=getItemEl('left',c.left);
+    const rEl=getItemEl('right',c.right);
+    if(!lEl||!rEl) return;
+    const p1=getDotPos(lEl,'left');
+    const p2=getDotPos(rEl,'right');
+    const mx=(p1.x+p2.x)/2;
+    let color='#0078d4';
+    if(results){
+      color=c.left===c.right?'#22c55e':'#dc3545';
+    }
+    const path=document.createElementNS('http://www.w3.org/2000/svg','path');
+    path.setAttribute('d',`M${p1.x},${p1.y} C${mx},${p1.y} ${mx},${p2.y} ${p2.x},${p2.y}`);
+    path.setAttribute('stroke',color);
+    path.setAttribute('stroke-width','2.5');
+    path.setAttribute('fill','none');
+    path.setAttribute('stroke-linecap','round');
+    svg.appendChild(path);
+  });
+}
+
+function checkMatch(){
+  if(matchConnections.length<matchPairs.length){
+    document.getElementById('matchMsg').textContent='⚠️ Соедините все термины с определениями!';
+    document.getElementById('matchMsg').style.color='#f59e0b';
+    return;
+  }
+  matchChecked=true;
+  let correct=0;
+  matchConnections.forEach(c=>{
+    const lEl=getItemEl('left',c.left);
+    const rEl=getItemEl('right',c.right);
+    const ok=c.left===c.right;
+    if(ok){correct++;lEl.classList.add('correct');rEl.classList.add('correct');}
+    else{lEl.classList.add('wrong');rEl.classList.add('wrong');}
+  });
+  drawLines(true);
+  const pct=Math.round(correct/matchPairs.length*100);
+  const msg=document.getElementById('matchMsg');
+  msg.textContent=`${correct} из ${matchPairs.length} верно (${pct}%). ${pct===100?'🏆 Отлично!':pct>=50?'Неплохо, попробуйте ещё раз!':'Повторите термины и попробуйте снова.'}`;
+  msg.style.color=pct===100?'#22c55e':pct>=50?'#f59e0b':'#dc3545';
+  if(pct===100) setTimeout(launchConfetti,300);
+}
+
+// Redraw lines on resize
+window.addEventListener('resize',()=>{ if(matchConnections.length) drawLines(matchChecked?true:undefined); });
+
+// ── Blitz Quiz ─────────────────────────────────────────
+const BLITZ_POOL=[
+  {q:'Как называется управляющий блок WeDo 2.0?',a:'СмартХаб',w:['Контроллер','Микроблок','Хаб-модуль']},
+  {q:'Сколько положений распознаёт датчик наклона?',a:'6',w:['4','8','2']},
+  {q:'Какой диапазон измерения у датчика движения?',a:'0–10 см',w:['0–30 см','0–5 см','0–50 см']},
+  {q:'Что такое передаточное число?',a:'i = Z₂ / Z₁',w:['i = Z₁ × Z₂','i = Z₁ / Z₂','i = Z₁ + Z₂']},
+  {q:'Какая передача обладает свойством самоторможения?',a:'Червячная',w:['Ременная','Зубчатая','Цепная']},
+  {q:'Что такое алгоритм?',a:'Последовательность команд для решения задачи',w:['Язык программирования','Тип датчика','Вид передачи']},
+  {q:'Какой протокол связи использует WeDo 2.0?',a:'Bluetooth LE',w:['Wi-Fi','USB','Infrared']},
+  {q:'Как называется нежелательный зазор в соединениях?',a:'Люфт',w:['Зазор','Допуск','Смещение']},
+  {q:'Что такое цикл в программировании?',a:'Блок для повторения действий',w:['Условие','Переменная','Функция']},
+  {q:'Для чего нужны конические шестерни?',a:'Передают вращение под углом 90°',w:['Увеличивают скорость','Уменьшают трение','Хранят энергию']},
+  {q:'Что такое центр масс?',a:'Точка сосредоточения массы конструкции',w:['Центр детали','Ось вращения','Точка опоры']},
+  {q:'Сколько деталей в основном наборе WeDo 2.0?',a:'Более 280',w:['Более 100','Более 500','Ровно 200']},
+  {q:'В каком году вышел WeDo 2.0?',a:'2016',w:['2009','2012','2020']},
+  {q:'Что такое ременная передача?',a:'Передаёт вращение через резиновый ремень',w:['Передаёт через шестерни','Передаёт через цепь','Передаёт через вал']},
+];
+
+let bzDeck=[], bzIndex=0, bzScore=0, bzTimer=null, bzSeconds=0, bzAnswered=false;
+
+function initBlitz(){
+  clearInterval(bzTimer);
+  bzDeck=shuffle(BLITZ_POOL).slice(0,10);
+  bzIndex=0; bzScore=0; bzAnswered=false;
+  document.getElementById('bz-done').style.display='none';
+  document.getElementById('bz-game').style.display='block';
+  document.getElementById('bz-score').textContent='0';
+  showBlitzQ();
+}
+
+function showBlitzQ(){
+  if(bzIndex>=bzDeck.length){endBlitz();return;}
+  bzAnswered=false;
+  const item=bzDeck[bzIndex];
+  document.getElementById('bz-question').textContent=item.q;
+  document.getElementById('bz-qnum').textContent=bzIndex+1;
+  document.getElementById('bz-prog').style.width=((bzIndex/bzDeck.length)*100)+'%';
+  const opts=shuffle([item.a,...item.w]);
+  const cont=document.getElementById('bz-options');
+  cont.innerHTML='';
+  opts.forEach(o=>{
+    const btn=document.createElement('button');
+    btn.className='btn secondary';
+    btn.style.cssText='width:100%;text-align:left;border-radius:14px;padding:12px 16px;font-size:.92rem;';
+    btn.textContent=o;
+    btn.onclick=()=>bzAnswer(o===item.a,btn,cont,item.a);
+    cont.appendChild(btn);
+  });
+  bzSeconds=15;
+  document.getElementById('bz-timer').textContent=bzSeconds;
+  document.getElementById('bz-timer').style.color='#f59e0b';
+  clearInterval(bzTimer);
+  bzTimer=setInterval(()=>{
+    bzSeconds--;
+    document.getElementById('bz-timer').textContent=bzSeconds;
+    if(bzSeconds<=5) document.getElementById('bz-timer').style.color='#dc3545';
+    if(bzSeconds<=0){clearInterval(bzTimer);if(!bzAnswered)bzAnswer(false,null,cont,item.a);}
+  },1000);
+}
+
+function bzAnswer(correct,btn,cont,rightAnswer){
+  if(bzAnswered) return;
+  bzAnswered=true;
+  clearInterval(bzTimer);
+  if(correct){bzScore++;document.getElementById('bz-score').textContent=bzScore;}
+  [...cont.querySelectorAll('button')].forEach(b=>{
+    if(b.textContent===rightAnswer){b.style.background='#d4edda';b.style.borderColor='#28a745';b.style.color='#155724';}
+    else if(b===btn){b.style.background='#f8d7da';b.style.borderColor='#dc3545';b.style.color='#721c24';}
+    b.disabled=true;
+  });
+  bzIndex++;
+  setTimeout(showBlitzQ,1200);
+}
+
+function endBlitz(){
+  clearInterval(bzTimer);
+  document.getElementById('bz-game').style.display='none';
+  document.getElementById('bz-done').style.display='block';
+  document.getElementById('bz-prog').style.width='100%';
+  const pct=Math.round(bzScore/bzDeck.length*100);
+  document.getElementById('bz-done-msg').textContent=
+    `Результат: ${bzScore} из ${bzDeck.length} (${pct}%). ${pct===100?'Идеально! 🏆':pct>=70?'Отличный результат!':'Повторите материал и попробуйте снова.'}`;
+  if(pct===100) setTimeout(launchConfetti,300);
+}
+
+// ── Fill the Word ──────────────────────────────────────
+const FW_POOL=[
+  {s:'___ — это управляющий блок, «мозг» робота WeDo 2.0.',a:'СмартХаб',w:['Мотор','Датчик','Шестерня']},
+  {s:'Датчик ___ измеряет расстояние от 0 до 10 сантиметров.',a:'движения',w:['наклона','скорости','давления']},
+  {s:'Передаточное число вычисляется по формуле i = Z₂ / ___.',a:'Z₁',w:['Z₃','Z₀','Zn']},
+  {s:'Червячная передача обладает свойством ___.',a:'самоторможения',w:['ускорения','вибрации','скольжения']},
+  {s:'___ — это последовательность команд для решения задачи.',a:'Алгоритм',w:['Цикл','Условие','Переменная']},
+  {s:'WeDo 2.0 использует беспроводную связь ___.',a:'Bluetooth LE',w:['Wi-Fi','ZigBee','NFC']},
+  {s:'Нежелательный зазор в механических соединениях называется ___.',a:'люфт',w:['допуск','зазор','смещение']},
+  {s:'Конические шестерни передают вращение под углом ___.',a:'90°',w:['45°','180°','60°']},
+  {s:'Блок для повторения действий в программировании называется ___.',a:'цикл',w:['условие','функция','переменная']},
+  {s:'Ременная передача передаёт вращение через резиновый ___.',a:'ремень',w:['вал','штифт','кронштейн']},
+];
+
+let fwDeck=[], fwIndex=0, fwCorrect=0, fwWrong=0;
+
+function initFillWord(){
+  fwDeck=shuffle(FW_POOL);
+  fwIndex=0; fwCorrect=0; fwWrong=0;
+  document.getElementById('fw-done').style.display='none';
+  document.getElementById('fw-game').style.display='block';
+  document.getElementById('fw-correct').textContent='0';
+  document.getElementById('fw-wrong').textContent='0';
+  showFWQuestion();
+}
+
+function showFWQuestion(){
+  if(fwIndex>=fwDeck.length){endFillWord();return;}
+  const item=fwDeck[fwIndex];
+  document.getElementById('fw-left').textContent=fwDeck.length-fwIndex;
+  document.getElementById('fw-prog').style.width=((fwIndex/fwDeck.length)*100)+'%';
+  document.getElementById('fw-sentence').innerHTML=item.s.replace('___','<span style="display:inline-block;min-width:80px;border-bottom:2px solid var(--accent);color:var(--accent);font-weight:700;">___</span>');
+  document.getElementById('fw-feedback').textContent='';
+  const opts=shuffle([item.a,...item.w]);
+  const cont=document.getElementById('fw-options');
+  cont.innerHTML='';
+  opts.forEach(o=>{
+    const btn=document.createElement('button');
+    btn.className='btn secondary';
+    btn.style.cssText='border-radius:40px;padding:10px 22px;font-size:.95rem;';
+    btn.textContent=o;
+    btn.onclick=()=>fwAnswer(o===item.a,btn,cont,item.a,item.s);
+    cont.appendChild(btn);
+  });
+}
+
+function fwAnswer(correct,btn,cont,rightAnswer,sentence){
+  [...cont.querySelectorAll('button')].forEach(b=>b.disabled=true);
+  const fb=document.getElementById('fw-feedback');
+  if(correct){
+    fwCorrect++;
+    btn.style.background='#d4edda';btn.style.borderColor='#28a745';btn.style.color='#155724';
+    fb.textContent='✅ Верно!';fb.style.color='#155724';
+  } else {
+    fwWrong++;
+    btn.style.background='#f8d7da';btn.style.borderColor='#dc3545';btn.style.color='#721c24';
+    [...cont.querySelectorAll('button')].forEach(b=>{if(b.textContent===rightAnswer){b.style.background='#d4edda';b.style.borderColor='#28a745';b.style.color='#155724';}});
+    fb.textContent=`❌ Неверно. Правильный ответ: «${rightAnswer}»`;fb.style.color='#721c24';
+  }
+  document.getElementById('fw-correct').textContent=fwCorrect;
+  document.getElementById('fw-wrong').textContent=fwWrong;
+  document.getElementById('fw-sentence').innerHTML=sentence.replace('___',`<strong style="color:${correct?'#155724':'#721c24'}">${rightAnswer}</strong>`);
+  fwIndex++;
+  setTimeout(showFWQuestion,1400);
+}
+
+function endFillWord(){
+  document.getElementById('fw-game').style.display='none';
+  document.getElementById('fw-done').style.display='block';
+  document.getElementById('fw-prog').style.width='100%';
+  const pct=Math.round(fwCorrect/fwDeck.length*100);
+  document.getElementById('fw-done-msg').textContent=
+    `Верно: ${fwCorrect} из ${fwDeck.length} (${pct}%). ${pct===100?'Превосходно! 🏆':pct>=70?'Хороший результат!':'Попробуйте ещё раз!'}`;
+  if(pct===100) setTimeout(launchConfetti,300);
+}
+
+// ── Sorter ─────────────────────────────────────────────
+const SORTER_POOL=[
+  {
+    label:'Алгоритм запуска мотора в WeDo 2.0:',
+    steps:['Включить СмартХаб','Подключить мотор к порту','Открыть приложение WeDo','Создать программу с блоком «Мотор»','Нажать кнопку запуска']
+  },
+  {
+    label:'Порядок сборки простой зубчатой передачи:',
+    steps:['Выбрать ведущую шестерню','Закрепить ведущую шестерню на оси','Выбрать ведомую шестерню','Установить ведомую шестерню в зацепление','Проверить плавность хода']
+  },
+  {
+    label:'Шаги создания нового проекта в WeDo:',
+    steps:['Открыть приложение LEGO WeDo 2.0','Нажать «Новый проект»','Выбрать тип активности','Добавить блоки программы','Сохранить проект']
+  },
+  {
+    label:'Алгоритм избегания препятствий:',
+    steps:['Двигаться вперёд','Считать показания датчика движения','Если расстояние < 5 см — остановиться','Повернуть назад','Повернуть в сторону и продолжить движение']
+  },
+];
+
+let sorterTask=null, sorterDragSrc=null;
+
+function initSorter(){
+  document.getElementById('sorter-msg').textContent='';
+  sorterTask=SORTER_POOL[Math.floor(Math.random()*SORTER_POOL.length)];
+  document.getElementById('sorter-task-label').textContent=sorterTask.label;
+  const shuffled=shuffle([...sorterTask.steps]);
+  renderSorterList(shuffled);
+}
+
+function renderSorterList(items){
+  const list=document.getElementById('sorter-list');
+  list.innerHTML='';
+  items.forEach((text,i)=>{
+    const item=document.createElement('div');
+    item.className='match-item';
+    item.draggable=true;
+    item.dataset.idx=i;
+    item.style.cssText='cursor:grab;display:flex;align-items:center;gap:12px;user-select:none;';
+    item.innerHTML=`<span style="font-size:1.2rem;opacity:.4;">☰</span><span>${text}</span>`;
+    item.addEventListener('dragstart',e=>{sorterDragSrc=item;item.style.opacity='.4';});
+    item.addEventListener('dragend',e=>{item.style.opacity='1';});
+    item.addEventListener('dragover',e=>{e.preventDefault();item.style.borderColor='var(--accent)';});
+    item.addEventListener('dragleave',e=>{item.style.borderColor='';});
+    item.addEventListener('drop',e=>{
+      e.preventDefault();item.style.borderColor='';
+      if(sorterDragSrc===item) return;
+      const allItems=[...list.querySelectorAll('.match-item')];
+      const fromIdx=allItems.indexOf(sorterDragSrc);
+      const toIdx=allItems.indexOf(item);
+      if(fromIdx<toIdx) list.insertBefore(sorterDragSrc,item.nextSibling);
+      else list.insertBefore(sorterDragSrc,item);
+    });
+    list.appendChild(item);
+  });
+}
+
+function checkSorter(){
+  const list=document.getElementById('sorter-list');
+  const items=[...list.querySelectorAll('.match-item')];
+  const current=items.map(el=>el.querySelector('span:last-child').textContent);
+  let correct=0;
+  items.forEach((el,i)=>{
+    const isRight=current[i]===sorterTask.steps[i];
+    el.style.borderColor=isRight?'#22c55e':'#dc3545';
+    el.style.background=isRight?'#d4edda':'#f8d7da';
+    if(isRight) correct++;
+  });
+  const msg=document.getElementById('sorter-msg');
+  const pct=Math.round(correct/sorterTask.steps.length*100);
+  msg.textContent=`${correct} из ${sorterTask.steps.length} на своём месте (${pct}%). ${pct===100?'🏆 Идеально!':'Попробуйте ещё раз!'}`;
+  msg.style.color=pct===100?'#22c55e':pct>=60?'#f59e0b':'#dc3545';
+  if(pct===100) setTimeout(launchConfetti,300);
+}
+
+// ── Odd One Out ────────────────────────────────────────
+const OO_POOL=[
+  {cat:'Датчики WeDo 2.0',items:['Датчик движения','Датчик наклона','Датчик цвета','Мотор'],odd:'Мотор',why:'Мотор — исполнительное устройство, а не датчик'},
+  {cat:'Виды передач',items:['Зубчатая','Ременная','Червячная','Алгоритм'],odd:'Алгоритм',why:'Алгоритм — понятие из программирования, не механика'},
+  {cat:'Компоненты набора WeDo 2.0',items:['СмартХаб','Мотор','Датчик наклона','Паяльник'],odd:'Паяльник',why:'Паяльник не входит в набор WeDo 2.0'},
+  {cat:'Блоки программирования',items:['Цикл','Условие','Переменная','Шестерня'],odd:'Шестерня',why:'Шестерня — механическая деталь, не блок программы'},
+  {cat:'Беспроводные протоколы',items:['Bluetooth LE','Wi-Fi','ZigBee','Люфт'],odd:'Люфт',why:'Люфт — механический термин, не протокол связи'},
+  {cat:'Части робота',items:['Корпус','Привод','Датчик','Алгоритм'],odd:'Алгоритм',why:'Алгоритм — программная сущность, не физическая часть'},
+  {cat:'Типы шестерён',items:['Прямозубая','Коническая','Червячная','Ременная'],odd:'Ременная',why:'Ременная — это тип передачи, а не шестерня'},
+  {cat:'Применение роботов',items:['Медицина','Космос','Промышленность','Люфт'],odd:'Люфт',why:'Люфт — технический термин, не сфера применения'},
+  {cat:'Элементы алгоритма',items:['Начало','Действие','Условие','Мотор'],odd:'Мотор',why:'Мотор — физическое устройство, не элемент алгоритма'},
+  {cat:'Характеристики СмартХаба',items:['Bluetooth LE','Порты для датчиков','Кнопка включения','Зубья шестерни'],odd:'Зубья шестерни',why:'Зубья шестерни — часть механики, не характеристика хаба'},
+];
+
+let ooDeck=[], ooIndex=0, ooScore=0, ooStreak=0, ooTotal=0;
+
+function initOddOne(){
+  ooDeck=shuffle(OO_POOL).slice(0,8);
+  ooIndex=0; ooScore=0; ooStreak=0; ooTotal=0;
+  document.getElementById('oo-done').style.display='none';
+  document.getElementById('oo-game').style.display='block';
+  document.getElementById('oo-score').textContent='0';
+  document.getElementById('oo-total').textContent='0';
+  document.getElementById('oo-streak').textContent='0';
+  showOOQuestion();
+}
+
+function showOOQuestion(){
+  if(ooIndex>=ooDeck.length){endOddOne();return;}
+  const item=ooDeck[ooIndex];
+  document.getElementById('oo-category').textContent=item.cat;
+  document.getElementById('oo-hint').textContent='Найди лишнее слово:';
+  document.getElementById('oo-feedback').textContent='';
+  const opts=shuffle([...item.items]);
+  const cont=document.getElementById('oo-options');
+  cont.innerHTML='';
+  opts.forEach(o=>{
+    const btn=document.createElement('button');
+    btn.className='btn secondary';
+    btn.style.cssText='width:100%;text-align:center;border-radius:14px;padding:14px;font-size:1rem;font-weight:600;';
+    btn.textContent=o;
+    btn.onclick=()=>ooAnswer(o===item.odd,btn,cont,item.odd,item.why);
+    cont.appendChild(btn);
+  });
+}
+
+function ooAnswer(correct,btn,cont,odd,why){
+  [...cont.querySelectorAll('button')].forEach(b=>b.disabled=true);
+  ooTotal++;
+  const fb=document.getElementById('oo-feedback');
+  if(correct){
+    ooScore++; ooStreak++;
+    btn.style.background='#d4edda';btn.style.borderColor='#28a745';btn.style.color='#155724';
+    fb.innerHTML=`✅ Верно! <span style="font-weight:400;font-size:.88rem;">${why}</span>`;
+    fb.style.color='#155724';
+  } else {
+    ooStreak=0;
+    btn.style.background='#f8d7da';btn.style.borderColor='#dc3545';btn.style.color='#721c24';
+    [...cont.querySelectorAll('button')].forEach(b=>{if(b.textContent===odd){b.style.background='#d4edda';b.style.borderColor='#28a745';b.style.color='#155724';}});
+    fb.innerHTML=`❌ Лишнее: «${odd}». <span style="font-weight:400;font-size:.88rem;">${why}</span>`;
+    fb.style.color='#721c24';
+  }
+  document.getElementById('oo-score').textContent=ooScore;
+  document.getElementById('oo-total').textContent=ooTotal;
+  document.getElementById('oo-streak').textContent=ooStreak;
+  ooIndex++;
+  setTimeout(showOOQuestion,1600);
+}
+
+function endOddOne(){
+  document.getElementById('oo-game').style.display='none';
+  document.getElementById('oo-done').style.display='block';
+  const pct=Math.round(ooScore/ooDeck.length*100);
+  document.getElementById('oo-done-msg').textContent=
+    `Верно: ${ooScore} из ${ooDeck.length} (${pct}%). ${pct===100?'Блестяще! 🏆':pct>=70?'Отличный результат!':'Повторите материал!'}`;
+  if(pct===100) setTimeout(launchConfetti,300);
+}
+
+// ── Init new trainers on section open ──────────────────
+const _origShow2=window.show;
+window.show=function(id){
+  _origShow2(id);
+  if(id==='blitz' && bzDeck.length===0) initBlitz();
+  if(id==='fillword' && fwDeck.length===0) initFillWord();
+  if(id==='sorter' && !sorterTask) initSorter();
+  if(id==='oddone' && ooDeck.length===0) initOddOne();
+};
+
+// ── Search ─────────────────────────────────────────────
+const searchInput=document.getElementById('searchInput');
+const searchResults=document.getElementById('searchResults');
+let searchIndex=[];
+
+// Build search index on load
+function buildSearchIndex(){
+  searchIndex=[];
+  const sections=document.querySelectorAll('.section');
+  sections.forEach(sec=>{
+    const id=sec.id;
+    const title=sec.querySelector('.section-title')?.textContent||'';
+    const subs=sec.querySelectorAll('.sub');
+    subs.forEach(sub=>{
+      const subTitle=sub.querySelector('h4')?.textContent||'';
+      const text=sub.textContent.replace(/\s+/g,' ').trim();
+      if(text.length>20){
+        searchIndex.push({id,title,subTitle,text});
+      }
+    });
+    // Also index prac cards
+    const pracs=sec.querySelectorAll('.prac-card');
+    pracs.forEach(prac=>{
+      const pracTitle=prac.querySelector('h2')?.textContent||'';
+      const text=prac.textContent.replace(/\s+/g,' ').trim();
+      if(text.length>20){
+        searchIndex.push({id,title:pracTitle,subTitle:'',text});
+      }
+    });
+  });
+}
+
+function performSearch(query){
+  if(!query||query.length<2){
+    searchResults.classList.remove('visible');
+    return;
+  }
+  const q=query.toLowerCase();
+  const results=[];
+  searchIndex.forEach(item=>{
+    const idx=item.text.toLowerCase().indexOf(q);
+    if(idx!==-1){
+      const start=Math.max(0,idx-40);
+      const end=Math.min(item.text.length,idx+query.length+60);
+      let snippet=item.text.substring(start,end);
+      if(start>0) snippet='...'+snippet;
+      if(end<item.text.length) snippet=snippet+'...';
+      // Highlight query
+      const re=new RegExp(`(${query.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')})`,`gi`);
+      snippet=snippet.replace(re,'<span class="search-highlight">$1</span>');
+      results.push({...item,snippet,relevance:1000-idx});
+    }
+  });
+  results.sort((a,b)=>b.relevance-a.relevance);
+  displayResults(results.slice(0,10),query);
+}
+
+function displayResults(results,query){
+  if(results.length===0){
+    searchResults.innerHTML='<div class="search-no-results">Ничего не найдено по запросу «'+query+'»</div>';
+    searchResults.classList.add('visible');
+    return;
+  }
+  let html=`<div class="search-stats">Найдено: ${results.length} ${results.length===1?'результат':results.length<5?'результата':'результатов'}</div>`;
+  results.forEach(r=>{
+    const displayTitle=r.subTitle?`${r.title} → ${r.subTitle}`:r.title;
+    html+=`<div class="search-result-item" onclick="goToResult('${r.id}')">
+      <div class="search-result-title">${displayTitle}</div>
+      <div class="search-result-snippet">${r.snippet}</div>
+    </div>`;
+  });
+  searchResults.innerHTML=html;
+  searchResults.classList.add('visible');
+}
+
+function goToResult(sectionId){
+  show(sectionId);
+  searchResults.classList.remove('visible');
+  searchInput.value='';
+  searchInput.blur();
+}
+
+// Event listeners
+searchInput.addEventListener('input',e=>performSearch(e.target.value));
+searchInput.addEventListener('focus',()=>{if(searchInput.value.length>=2)performSearch(searchInput.value);});
+document.addEventListener('click',e=>{
+  if(!e.target.closest('.search-wrap')){
+    searchResults.classList.remove('visible');
+  }
+});
+
+// Build index after page load
+setTimeout(buildSearchIndex,500);
+
+</script>
+</body>
+</html>
+
